@@ -64,6 +64,30 @@ describe('parser do NutriDiet (BRIEFING-v2 10.1) com a fixture anonimizada', () 
   });
 });
 
+describe('notas quebradas em várias linhas no PDF', () => {
+  it('a continuação (minúscula ou número, depois de nota sem ponto) volta para a nota anterior', () => {
+    const p = parseNutriDiet(
+      [
+        'Todos os dias',
+        'CAFÉ DA MANHÃ (08:00)',
+        'Café	1 copo americano (190mL)',
+        'Total pela TACO: 1.969 kcal, com 158 g de proteína e cerca',
+        'de 20 g de fibra.',
+        'Trocas do frango, 130 g: patinho 115 g. Essas trocas dão',
+        '40 a 50 kcal a mais por refeição.',
+        'Beber 3L de água por dia.',
+        'Festas: manter as refeições do dia.',
+      ].map((texto) => ({ texto })),
+    );
+    expect(p.dias[0]!.notas).toEqual([
+      'Total pela TACO: 1.969 kcal, com 158 g de proteína e cerca de 20 g de fibra.',
+      'Trocas do frango, 130 g: patinho 115 g. Essas trocas dão 40 a 50 kcal a mais por refeição.',
+      'Beber 3L de água por dia.',
+      'Festas: manter as refeições do dia.',
+    ]);
+  });
+});
+
 describe('base de alimentos e vinculação (10.2)', () => {
   it('597 da TACO + 4 rótulos, com os ids do seed do Supabase', () => {
     expect(BASE).toHaveLength(601);
