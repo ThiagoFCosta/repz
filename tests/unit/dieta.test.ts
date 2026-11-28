@@ -82,9 +82,9 @@ describe('base de alimentos e vinculação (10.2)', () => {
       origem: 'seu',
       alimento: { id: minas.id },
     });
-    expect(vincular('Mandioca cozida')).toMatchObject({
+    expect(vincular('Abobrinha italiana cozida')).toMatchObject({
       origem: 'aproximado',
-      alimento: { nome: 'Mandioca, cozida' },
+      alimento: { nome: 'Abobrinha, italiana, cozida' },
     });
     expect(vincular('Xyzwk qwerty')).toEqual({ alimento: null, origem: null, nota: null });
     expect(buscarAlimentos('batata doce').map((a) => a.nome)).toContain('Batata, doce, cozida');

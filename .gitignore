@@ -20,3 +20,6 @@ dados-reais/
 supabase/.temp/
 supabase/.branches/
 .netlify/
+
+# Saídas do Claude (podem conter dados pessoais)
+Claude outputs/

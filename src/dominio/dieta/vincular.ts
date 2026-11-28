@@ -25,6 +25,22 @@ const ALIAS_PADRAO_BRUTO: Record<string, string> = {
   'whey protein': 'Whey protein (concentrado, genérico)',
   'leite de vaca desnatado': 'Leite de vaca desnatado UHT (genérico)',
   'aveia em flocos': 'Aveia, flocos, crua',
+  // Plano alimentar dez/2026 (Claude, a partir da TACO). Ovo mexido: a TACO não tem; usa o ovo inteiro cru.
+  'ovo de galinha - mexido(a)': 'Ovo, de galinha, inteiro, cru',
+  'ovo de galinha - cozido(a)': 'Ovo, de galinha, inteiro, cozido/10minutos',
+  'açúcar refinado': 'Açúcar, refinado',
+  'azeite de oliva extra virgem': 'Azeite, de oliva, extra virgem',
+  'doce de leite': 'Doce, de leite, cremoso',
+  'maçã, fuji, com casca, crua': 'Maçã, Fuji, com casca, crua',
+  'pão de forma integral': 'Pão, trigo, forma, integral',
+  // Trocas de almoço/jantar
+  'patinho bovino - grelhado(a)': 'Carne, bovina, patinho, sem gordura, grelhado',
+  'lombo suíno - assado(a)': 'Porco, lombo, assado',
+  'batata, inglesa, cozida': 'Batata, inglesa, cozida',
+  'batata, doce, cozida': 'Batata, doce, cozida',
+  'mandioca, cozida': 'Mandioca, cozida',
+  'batata, baroa, cozida': 'Batata, baroa, cozida',
+  'cuscuz, de milho, cozido com sal': 'Cuscuz, de milho, cozido com sal',
 };
 export const ALIAS_PADRAO: ReadonlyMap<string, string> = new Map(
   Object.entries(ALIAS_PADRAO_BRUTO).map(([k, v]) => [normalizarNome(k), v]),
