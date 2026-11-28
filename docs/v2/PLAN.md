@@ -188,9 +188,26 @@ V0 Fase 0 ─► V1 Base ─► V2 Sync ─► V3 Treino+ ─► V4 Motor v2 ─
 7. Telas **Dieta → Hoje** (mockup, tela 5: donut, refeições com horário, itens com gramas e medida caseira, substituições ao tocar, notas no topo) e planos anteriores; menu ☰ → Plano alimentar.
 8. Testes: parser com a fixture (4 dias, 26 refeições, 91 itens, 4 notas, 2 avisos — D48); extração com o PDF sintético; totais da seção 10.2 (±1 kcal); todos os casos de substituição da 10.3; exclusões; E2E "importar NutriDiet → revisar → ver substituições".
 
+**Feito no V6 (27-28/11/2026)**
+- Parte 1: domínio (`pdf/extrairLinhas.ts`, `dominio/dieta/`: parser, base TACO + rótulos embutida com os ids do
+  seed, vinculação, substituições, totais, tipo de dia) e a fixture anonimizada; +15 aliases do plano de dez/2026.
+- Dexie v6 (`planosAlimentares`, `aliasesAlimento`) sincronizado com `planos_alimentares` (um ativo, como o plano de
+  treino), `alimentos_alias` e `preferencias.nao_come`. D56.
+- Telas: **Dieta → Hoje** (tipo de dia pelo treino de hoje com troca manual, donut, notas, refeições com horário e
+  substituições ao tocar), **Importar** (checklist), **Revisar** (vínculos com troca pela busca, peso estimado
+  editável, tipo de dia ↔ sessões, totais por dia) e **Planos e preferências** (planos anteriores, "Não como").
+  Carregadas sob demanda (D45): JS inicial 167,5 KB gzip.
+- PDF sintético no layout do NutriDiet (`scripts/gerar-nutridiet-sintetico.mjs`) para a extração com colunas e o E2E.
+- Testes: extração do PDF sintético = fixture; "Lower" como dia de perna; sincronização da dieta entre dois
+  aparelhos; E2E "importar NutriDiet → revisar → ver substituições".
+- Conferido com o PDF real de dez/2026 (fora do git): 26 itens, todos pelo alias padrão, nenhum por busca
+  aproximada nem sem vínculo; totais 1.969 kcal · P 158 · C 199 · G 60, iguais aos do `LEIA-ME`.
+- Fica para depois: edição de alimentos pelo usuário (cópia da base, D40; os rótulos genéricos aparecem marcados
+  "confira o seu" na busca) e substituições próprias do nutricionista no PDF (o NutriDiet do Thiago não traz).
+
 **Aceite**
-- [ ] PDF real importado com 0 erros (no celular, pelo Thiago).
-- [ ] Substituições da seção 10.3 reproduzidas nos testes.
+- [ ] PDF real importado com 0 erros (no celular, pelo Thiago). No computador: 0 avisos, 26/26 vinculados.
+- [x] Substituições da seção 10.3 reproduzidas nos testes.
 
 ---
 
