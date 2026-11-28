@@ -20,6 +20,9 @@ export const STORES_SINCRONIZADAS = new Set([
   'fita',
   'planosAlimentares',
   'aliasesAlimento',
+  'avisos',
+  'comentarios',
+  'execucoes',
 ]);
 export const META_SINCRONIZADA = new Set(['preferencias', 'planoAtivoId', 'planoAlimentarAtivoId']);
 

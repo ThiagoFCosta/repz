@@ -102,7 +102,7 @@ describe('banco vazio (schema v1)', () => {
       vibrar: true,
       manterTelaLigada: true,
     });
-    expect(db.verno).toBe(6); // v2: `sincronia` (D51), `checkins` (V3), `sugestoes` (V4), corpo (V5) e dieta (V6)
+    expect(db.verno).toBe(7); // v2: `sincronia` (D51), `checkins` (V3), `sugestoes` (V4), corpo (V5), dieta (V6) e coach (V7)
   });
 });
 

@@ -114,6 +114,31 @@ export interface AliasAlimentoLocal {
   alimentoId: string;
 }
 
+// Coach (V7): o que o agente grava chega pela sincronização (ARCHITECTURE 8.4). O app só marca aviso como lido.
+export interface AvisoLocal {
+  id: string;
+  tipo: string;
+  texto: string;
+  link: string | null;
+  lidoEm: ISODateTime | null;
+  chaveDedupe: string | null;
+  criadoEm: ISODateTime;
+}
+export interface ComentarioLocal {
+  id: string;
+  alvo: 'treino' | 'semana' | 'bloco';
+  alvoId: string;
+  texto: string;
+  versao: number;
+  criadoEm: ISODateTime;
+}
+export interface ExecucaoLocal {
+  id: string;
+  rotina: string;
+  executadaEm: ISODateTime;
+  resumo: string;
+}
+
 // Check-in de prontidão (BRIEFING-v2 7.3): um por dia
 export interface CheckinLocal {
   data: ISODate;

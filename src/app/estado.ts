@@ -10,12 +10,16 @@ import { listarCardio } from '../dados/repos/cardio';
 import { listarCheckins } from '../dados/repos/checkins';
 import { listarBio, listarFita, listarPesos } from '../dados/repos/corpo';
 import { lerPlanoAlimentarAtivo, listarPlanosAlimentares } from '../dados/repos/dieta';
+import { listarAvisos, listarComentarios, listarExecucoes } from '../dados/repos/agente';
 import { lerConfigs, type MapaConfig } from '../dados/repos/config';
 import { gravarMeta, lerMeta, lerPreferencias } from '../dados/repos/meta';
 import { listarPlanos, planoAtivo as lerPlanoAtivo } from '../dados/repos/planos';
 import { chavesComHistorico, treinoEmAndamento, ultimoConcluido } from '../dados/repos/treinos';
 import {
   PREFERENCIAS_PADRAO,
+  type AvisoLocal,
+  type ComentarioLocal,
+  type ExecucaoLocal,
   type CardioRealizado,
   type BioLocal,
   type CheckinLocal,
@@ -56,6 +60,10 @@ export const checkins = signal<CheckinLocal[]>([]);
 export const planoAlimentarAtivo = signal<PlanoAlimentarLocal | null>(null);
 export const planosAlimentares = signal<PlanoAlimentarLocal[]>([]);
 export const sessaoTreinadaHoje = signal<string | null>(null);
+// Coach (V7): avisos (não lidos primeiro), comentários vigentes e execuções das rotinas, gravados pelo agente
+export const avisos = signal<AvisoLocal[]>([]);
+export const comentarios = signal<ComentarioLocal[]>([]);
+export const execucoes = signal<ExecucaoLocal[]>([]);
 // Treinos concluídos (lembrete de backup no Início, 9.9)
 export const totalTreinos = signal(0);
 // sessaoId do último treino concluído do plano ativo (rotação, 6.3)
@@ -104,6 +112,11 @@ export async function recarregar(): Promise<void> {
   [planoAlimentarAtivo.value, planosAlimentares.value] = await Promise.all([
     lerPlanoAlimentarAtivo(db),
     listarPlanosAlimentares(db),
+  ]);
+  [avisos.value, comentarios.value, execucoes.value] = await Promise.all([
+    listarAvisos(db),
+    listarComentarios(db),
+    listarExecucoes(db),
   ]);
   const deHoje = await db.treinos.where('data').equals(hoje.value).toArray();
   sessaoTreinadaHoje.value =

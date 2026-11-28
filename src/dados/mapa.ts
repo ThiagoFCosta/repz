@@ -9,6 +9,9 @@ import type { EstruturaPlanoAlimentar } from '../dominio/dieta/plano';
 import {
   PREFERENCIAS_PADRAO,
   type AliasAlimentoLocal,
+  type AvisoLocal,
+  type ComentarioLocal,
+  type ExecucaoLocal,
   type PlanoAlimentarLocal,
   type CardioRealizado,
   type BioLocal,
@@ -36,7 +39,10 @@ export type StoreSync =
   | 'bio'
   | 'fita'
   | 'planosAlimentares'
-  | 'aliasesAlimento';
+  | 'aliasesAlimento'
+  | 'avisos'
+  | 'comentarios'
+  | 'execucoes';
 
 // Tabela remota de cada store (em meta, só as preferências viram linha; o plano ativo é planos_treino.ativo)
 export const TABELA_DA_STORE: Record<StoreSync, string> = {
@@ -53,6 +59,9 @@ export const TABELA_DA_STORE: Record<StoreSync, string> = {
   fita: 'medicoes_fita',
   planosAlimentares: 'planos_alimentares',
   aliasesAlimento: 'alimentos_alias',
+  avisos: 'avisos',
+  comentarios: 'comentarios_agente',
+  execucoes: 'execucoes_rotina',
 };
 
 export const idConfig = (usuarioId: string, chave: string) =>
@@ -251,6 +260,35 @@ export function paraRemoto(store: StoreSync, r: unknown, usuarioId: string, em: 
         apelido_de: c.apelidoDe,
       };
     }
+    case 'avisos': {
+      const a = r as AvisoLocal;
+      return {
+        ...base,
+        id: a.id,
+        tipo: a.tipo,
+        texto: a.texto,
+        link: a.link,
+        lido_em: a.lidoEm,
+        chave_dedupe: a.chaveDedupe,
+        criado_em: a.criadoEm,
+      };
+    }
+    case 'comentarios': {
+      const c = r as ComentarioLocal;
+      return {
+        ...base,
+        id: c.id,
+        alvo: c.alvo,
+        alvo_id: c.alvoId,
+        texto: c.texto,
+        versao: c.versao,
+        criado_em: c.criadoEm,
+      };
+    }
+    case 'execucoes': {
+      const e = r as ExecucaoLocal;
+      return { ...base, id: e.id, rotina: e.rotina, executada_em: e.executadaEm, resumo: e.resumo };
+    }
     case 'meta': {
       const p = r as Preferencias;
       return {
@@ -431,6 +469,38 @@ export function doRemoto(tabela: string, l: LinhaRemota): RegistroLocal | null {
     case 'alimentos_alias': {
       const a: AliasAlimentoLocal = { texto: String(l.texto_normalizado), alimentoId: String(l.alimento_id) };
       return { store: 'aliasesAlimento', id: a.texto, registro: a };
+    }
+    case 'avisos': {
+      const a: AvisoLocal = {
+        id: l.id,
+        tipo: String(l.tipo),
+        texto: String(l.texto),
+        link: txt(l.link),
+        lidoEm: local(l.lido_em),
+        chaveDedupe: txt(l.chave_dedupe),
+        criadoEm: local(l.criado_em ?? l.atualizado_em)!,
+      };
+      return { store: 'avisos', id: a.id, registro: a };
+    }
+    case 'comentarios_agente': {
+      const c: ComentarioLocal = {
+        id: l.id,
+        alvo: l.alvo as ComentarioLocal['alvo'],
+        alvoId: String(l.alvo_id),
+        texto: String(l.texto),
+        versao: Number(l.versao ?? 1),
+        criadoEm: local(l.criado_em ?? l.atualizado_em)!,
+      };
+      return { store: 'comentarios', id: c.id, registro: c };
+    }
+    case 'execucoes_rotina': {
+      const e: ExecucaoLocal = {
+        id: l.id,
+        rotina: String(l.rotina),
+        executadaEm: local(l.executada_em)!,
+        resumo: String(l.resumo ?? ''),
+      };
+      return { store: 'execucoes', id: e.id, registro: e };
     }
     case 'preferencias': {
       const p: Preferencias = {

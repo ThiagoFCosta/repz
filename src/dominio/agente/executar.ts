@@ -131,6 +131,7 @@ export async function confirmarRascunho(
   id: string,
   agora: Date,
   usuarioId: string,
+  por: 'agente' | 'app' = 'agente', // quem confirmou: o "sim" no chat ou o botão Confirmar do app
 ): Promise<ResultadoConfirmacao> {
   const r = await reservar(banco, id, agora);
   const instante = agora.toISOString();
@@ -148,7 +149,7 @@ export async function confirmarRascunho(
     await banco.concluirRascunho(id, null).catch(() => undefined);
     throw e;
   }
-  await banco.concluirRascunho(id, { gravados, ativado: ativar, por: 'agente' }).catch(() => undefined);
+  await banco.concluirRascunho(id, { gravados, ativado: ativar, por }).catch(() => undefined);
   await banco.marcarAvisoLido?.(chaveAvisoDoRascunho(id), instante).catch(() => undefined);
   return { tipo: r.tipo, previa: r.previa, gravados, ativado: ativar };
 }
