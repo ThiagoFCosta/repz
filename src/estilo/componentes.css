@@ -493,6 +493,7 @@ select {
 .folha-fechar {
   width: var(--toque);
   height: var(--toque);
+  flex-shrink: 0;
   border: 0;
   background: transparent;
   font-size: 28px;

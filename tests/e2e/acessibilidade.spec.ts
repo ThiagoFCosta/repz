@@ -1,5 +1,6 @@
 import { iniciarTreino, irPara } from './navegacao';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -134,5 +135,33 @@ test.describe('acessibilidade', () => {
           ).length,
     );
     expect(longas).toBe(0);
+  });
+
+  // V6: telas da Dieta com o PDF sintético do NutriDiet
+  test('Dieta: importar, revisar, hoje, substituições e preferências', async ({ page }) => {
+    test.setTimeout(90_000);
+    const pdf = new URL('../fixtures/nutridiet-sintetico.pdf', import.meta.url);
+    await page.goto('./dieta/importar');
+    await page.getByRole('button', { name: 'Continuar no navegador' }).click();
+    await page.goto('./dieta/importar');
+    await page.getByLabel('Arquivo PDF do plano alimentar').setInputFiles(fileURLToPath(pdf));
+    await expect(page.getByText('91 itens', { exact: false })).toBeVisible();
+    await verificar(page, 'Importar dieta');
+    await page.getByRole('button', { name: 'Revisar plano alimentar' }).click();
+    await verificar(page, 'Revisar dieta');
+    await page.getByRole('button', { name: 'Trocar' }).first().click();
+    await verificar(page, 'Busca de alimento');
+    await page.getByRole('button', { name: 'Fechar' }).click();
+    await page.getByRole('button', { name: 'Salvar plano alimentar' }).click();
+    await expect(page.getByRole('heading', { name: 'Refeições' })).toBeVisible();
+    await verificar(page, 'Dieta hoje');
+    await page
+      .getByRole('button', { name: /ver substituições/ })
+      .first()
+      .click();
+    await verificar(page, 'Substituições');
+    await page.getByRole('button', { name: 'Fechar' }).click();
+    await page.getByRole('link', { name: 'Planos e preferências' }).click();
+    await verificar(page, 'Planos alimentares');
   });
 });
