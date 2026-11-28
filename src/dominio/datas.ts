@@ -59,3 +59,15 @@ export const NOMES_DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', '
 export function inicioDaSemana(d: ISODate): ISODate {
   return somarDias(d, -((diaDaSemana(d) + 6) % 7));
 }
+
+// Data de hoje num fuso (o conector roda em UTC; o usuário vive em America/Sao_Paulo). Intl, sem relógio implícito.
+export function hojeNoFuso(agora: Date, fuso = 'America/Sao_Paulo'): ISODate {
+  const partes = new Intl.DateTimeFormat('en-CA', {
+    timeZone: fuso,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(agora);
+  const v = (t: string) => partes.find((p) => p.type === t)?.value ?? '';
+  return `${v('year')}-${v('month')}-${v('day')}`;
+}

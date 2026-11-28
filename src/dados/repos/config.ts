@@ -2,6 +2,9 @@
 
 import type { RepzDb } from '../db';
 import type { ConfigExercicio } from '../tipos';
+import { canonica } from '../../dominio/treino/apelidos';
+
+export { canonica, chavesEquivalentes } from '../../dominio/treino/apelidos';
 
 export type MapaConfig = Map<string, ConfigExercicio>;
 
@@ -27,30 +30,6 @@ export const definirIncremento = (db: RepzDb, chave: string, kg: number | null) 
   alterar(db, chave, { incrementoKg: kg });
 
 export const definirFoco = (db: RepzDb, chave: string, foco: boolean | null) => alterar(db, chave, { foco });
-
-// Chave canônica: segue apelidoDe até a raiz (com proteção contra ciclo)
-export function canonica(configs: MapaConfig, chave: string): string {
-  const vistas = new Set<string>();
-  let atual = chave;
-  while (!vistas.has(atual)) {
-    vistas.add(atual);
-    const prox = configs.get(atual)?.apelidoDe;
-    if (!prox) return atual;
-    atual = prox;
-  }
-  return chave; // ciclo: trata como sem vínculo
-}
-
-// Todas as chaves que representam o mesmo exercício que `chave`
-export function chavesEquivalentes(
-  configs: MapaConfig,
-  chave: string,
-  conhecidas: Iterable<string>,
-): string[] {
-  const raiz = canonica(configs, chave);
-  const todas = new Set([chave, raiz, ...conhecidas, ...configs.keys()]);
-  return [...todas].filter((k) => canonica(configs, k) === raiz);
-}
 
 // "Supino reto c barra" (nova) é o mesmo que "supino reto barra" (com histórico)
 export async function vincular(db: RepzDb, nova: string, existente: string): Promise<void> {

@@ -104,6 +104,8 @@ export default defineConfig({
       'tests/unit/**/*.test.ts',
       'tests/dados/**/*.test.ts',
       'tests/pdf/**/*.test.ts',
+      // conector do Claude: ferramentas com banco falso, travas e grafo de imports da Edge Function
+      'tests/agente/**/*.test.ts',
       // contra o projeto real; pulado sem .env.local (tests/rls/rls.test.ts)
       'tests/rls/**/*.test.ts',
     ],
