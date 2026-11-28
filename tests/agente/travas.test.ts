@@ -56,6 +56,12 @@ describe('trava do conector em todas as tabelas', () => {
   });
 
   it('reservar_rascunho só pega rascunho pendente, no prazo e do próprio usuário', () => {
+    // V7 (D60): a versão vigente é a última migração e a reserva sempre vence o last-write-wins
+    const ultima = tudo
+      .split('create or replace function public.reservar_rascunho(p_id uuid)')
+      .at(-1)!
+      .split('$$;')[0]!;
+    expect(ultima).toMatch(/atualizado_em = greatest\(atualizado_em, now\(\)\)/);
     const f = tudo.split('create function public.reservar_rascunho(p_id uuid)')[1]!.split('$$;')[0]!;
     expect(f).toMatch(
       /user_id = auth\.uid\(\) and confirmado_em is null and descartado_em is null and expira_em > now\(\)/,
