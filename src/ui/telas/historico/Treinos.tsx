@@ -19,6 +19,7 @@ import {
 } from '../../../app/historico';
 import { navegar } from '../../../app/roteador';
 import { Botao, Cabecalho, Cartao } from '../../componentes/basicos';
+import { ComentarioCoach } from '../../componentes/ComentarioCoach';
 import { Folha } from '../../componentes/Folha';
 import { COMPARACAO_TXT } from '../cardio/TelaCardio';
 import { BotoesRir } from '../treino/Registro';
@@ -259,6 +260,7 @@ export function DetalheTreino({ id }: { id: string }) {
         {diaTxt(t.data)} · {t.inicio.slice(11, 16)}
         {t.semanaBloco != null && ` · semana ${t.semanaBloco}`}
       </p>
+      <ComentarioCoach treinoId={t.id} />
       <div className="kpis">
         <div className="kpi">
           <span className="kpi-valor numero">

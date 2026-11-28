@@ -3,7 +3,7 @@
 // dieta. O banco chega como interface, como em executar.ts.
 
 import { ehDataValida, inicioDaSemana } from '../datas.ts';
-import { normalizarNome } from '../dieta/alimentos.ts';
+import { chaveExercicio } from '../formato/normalizar.ts';
 import { lerComentario, type Linha } from './modelo.ts';
 
 export const TIPOS_AVISO = [
@@ -67,7 +67,7 @@ export async function registrarAviso(
   const texto = a.texto.trim();
   if (!texto) throw new ErroTexto('Aviso vazio.');
   if (texto.length > 300) throw new ErroTexto('Aviso longo demais (até 300 caracteres).');
-  const chave = a.chave?.trim() || `${a.tipo}:${normalizarNome(texto)}`.slice(0, 200);
+  const chave = a.chave?.trim() || `${a.tipo}:${chaveExercicio(texto)}`.slice(0, 200);
   const r = await banco.inserir('avisos', {
     id: gerarId(),
     tipo: a.tipo,

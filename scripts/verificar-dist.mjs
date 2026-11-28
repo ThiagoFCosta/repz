@@ -64,6 +64,9 @@ const PERMITIDAS = [
   // Referências científicas (v2, D54): links de DOI que o usuário abre na tela Referências. É navegação, não
   // requisição do app (a CSP continua sem esse host em connect-src).
   /^https:\/\/doi\.org\/(10\.[\w./-]+)?$/,
+  // Conector do Claude (v2, D58): endereços de retorno do OAuth que a tela /oauth/consentir só COMPARA com o pedido
+  // (só aceita voltar para o Claude). Nunca são requisitados; quem redireciona é o Supabase.
+  /^https:\/\/claude\.(ai|com)\/api\/mcp\/auth_callback$/,
 ];
 
 function arquivos(dir) {

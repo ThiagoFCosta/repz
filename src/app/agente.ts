@@ -12,21 +12,11 @@ import {
   type EstadoRascunho,
 } from '../dominio/agente/executar';
 import type { Rascunho } from '../dominio/agente/rascunhos';
-import { agoraISO } from '../dominio/datas';
-import { bancoLocal, comentarioDoTreino, listarAvisos, marcarAvisoLido } from '../dados/repos/agente';
-import type { AvisoLocal } from '../dados/tipos';
+import { bancoLocal, listarAvisos } from '../dados/repos/agente';
 import { ErroRemoto, remoto } from '../remoto';
 import { avisos, db, recarregar, treinoAberto } from './estado';
 import { usuarioAtual } from './sessao';
 import { sincronizarAgora } from './sincronizador';
-
-export async function lerAviso(a: AvisoLocal): Promise<void> {
-  if (a.lidoEm) return;
-  await marcarAvisoLido(db, a.id, agoraISO(new Date()));
-  avisos.value = await listarAvisos(db);
-}
-
-export const comentarioDe = (treinoId: string) => comentarioDoTreino(db, treinoId);
 
 // ---- Revisão de um rascunho preparado pelo agente ----
 

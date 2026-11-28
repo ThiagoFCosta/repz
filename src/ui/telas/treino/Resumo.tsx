@@ -14,6 +14,7 @@ import {
 import { navegar } from '../../../app/roteador';
 import { atualizacaoDisponivel } from '../../../app/pwa';
 import { Botao } from '../../componentes/basicos';
+import { ComentarioCoach } from '../../componentes/ComentarioCoach';
 import { duracaoTxt, ICONE_CARTAO, seriesTxt } from './formatos';
 
 function recordeTxt(r: Recorde): string {
@@ -106,6 +107,8 @@ export function Resumo({ a }: { a: TreinoAtivo }) {
           </ul>
         </section>
       )}
+
+      <ComentarioCoach treinoId={a.treino.id} />
 
       <section aria-labelledby="titulo-proximo">
         <h2 id="titulo-proximo" className="secao">
