@@ -218,6 +218,11 @@ describe('tipo de dia ↔ sessões (16.5) e Dieta → Hoje (10.4)', () => {
       { sessoes: ['Push', 'Pull', 'Upper'], descanso: false },
     ]);
   });
+  it('"Lower" também é dia de perna (plano do Raul: "Pernas quadriceps" e "Lower posterior")', () => {
+    const v = sugerirVinculoDias(dias, ['Push', 'Pull', 'Pernas quadriceps', 'Upper', 'Lower posterior']);
+    expect(v[1]!.sessoes).toEqual(['Pernas quadriceps', 'Lower posterior']);
+    expect(v[3]!.sessoes).toEqual(['Push', 'Pull', 'Upper']);
+  });
   it('hoje: pela sessão; sem treino, o de descanso', () => {
     const e = montarDoNutriDiet(r, { gerarId, sessoes });
     expect(tipoDeDiaDeHoje(e, 'Legs')?.nome).toBe('Perna + Bike');

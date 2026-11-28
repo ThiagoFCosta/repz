@@ -5,9 +5,16 @@ import { idConfig } from '../../src/dados/mapa';
 import { excluirCardio, salvarCardio } from '../../src/dados/repos/cardio';
 import { definirIncremento, lerConfigs } from '../../src/dados/repos/config';
 import { alterarPreferencias, gravarMeta, lerMeta, lerPreferencias } from '../../src/dados/repos/meta';
+import { lerAliases, lerPlanoAlimentarAtivo, salvarPlanoAlimentar } from '../../src/dados/repos/dieta';
 import { criarTreino, persistirTransicao, seriesDoTreino } from '../../src/dados/repos/treinos';
 import { contarPendentes, limparErros, sincronizar } from '../../src/dados/sincronizar';
-import type { CardioRealizado, Plano, SerieRealizada, Treino } from '../../src/dados/tipos';
+import type {
+  CardioRealizado,
+  Plano,
+  PlanoAlimentarLocal,
+  SerieRealizada,
+  Treino,
+} from '../../src/dados/tipos';
 import { MemoriaRemoto } from '../../src/remoto/memoria';
 import { ErroRede } from '../../src/remoto/tipos';
 
@@ -237,5 +244,40 @@ describe('sincronização (ARCHITECTURE, seção 8)', () => {
     const ativos = remoto.linhas('planos_treino').filter((l) => l.ativo);
     expect(ativos.map((l) => l.id)).toEqual(['p2']);
     expect(await lerMeta(db, 'planoAtivoId')).toBe('p2');
+  });
+
+  it('dieta (V6): plano alimentar vigente, vínculos e "não como" sobem e chegam ao outro aparelho', async () => {
+    const remoto = new MemoriaRemoto({});
+    const a = await aparelho();
+    const pa = (id: string): PlanoAlimentarLocal => ({
+      id,
+      origem: 'nutridiet',
+      dataConsulta: '2026-12-01',
+      profissional: null,
+      arquivoNome: 'plano.pdf',
+      importadoEm: '2026-11-28T10:00:00-03:00',
+      estrutura: { cabecalho: { pesoKg: 84 }, dias: [] },
+    });
+    await salvarPlanoAlimentar(a, pa('a1'), [{ texto: 'ovo mexido', alimentoId: 'x1' }]);
+    await salvarPlanoAlimentar(a, pa('a2'), []);
+    await alterarPreferencias(a, { naoCome: ['peixe'] });
+    await sincronizar(a, remoto, USUARIO);
+    expect(
+      remoto
+        .linhas('planos_alimentares')
+        .filter((l) => l.ativo)
+        .map((l) => l.id),
+    ).toEqual(['a2']);
+    expect(remoto.linhas('alimentos_alias')).toMatchObject([
+      { texto_normalizado: 'ovo mexido', alimento_id: 'x1' },
+    ]);
+    expect(remoto.linhas('preferencias')[0]?.nao_come).toEqual(['peixe']);
+
+    const b = await aparelho();
+    await sincronizar(b, remoto, USUARIO);
+    expect((await lerPlanoAlimentarAtivo(b))?.id).toBe('a2');
+    expect(await b.planosAlimentares.count()).toBe(2);
+    expect(await lerAliases(b)).toEqual(new Map([['ovo mexido', 'x1']]));
+    expect((await lerPreferencias(b)).naoCome).toEqual(['peixe']);
   });
 });

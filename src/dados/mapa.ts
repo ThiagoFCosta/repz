@@ -5,8 +5,11 @@
 import { agoraISO } from '../dominio/datas';
 import { uuidv5 } from '../dominio/sync/uuid';
 import type { LinhaRemota } from '../remoto/tipos';
+import type { EstruturaPlanoAlimentar } from '../dominio/dieta/plano';
 import {
   PREFERENCIAS_PADRAO,
+  type AliasAlimentoLocal,
+  type PlanoAlimentarLocal,
   type CardioRealizado,
   type BioLocal,
   type CheckinLocal,
@@ -31,7 +34,9 @@ export type StoreSync =
   | 'sugestoes'
   | 'pesos'
   | 'bio'
-  | 'fita';
+  | 'fita'
+  | 'planosAlimentares'
+  | 'aliasesAlimento';
 
 // Tabela remota de cada store (em meta, só as preferências viram linha; o plano ativo é planos_treino.ativo)
 export const TABELA_DA_STORE: Record<StoreSync, string> = {
@@ -46,18 +51,22 @@ export const TABELA_DA_STORE: Record<StoreSync, string> = {
   pesos: 'medicoes_peso',
   bio: 'medicoes_bio',
   fita: 'medicoes_fita',
+  planosAlimentares: 'planos_alimentares',
+  aliasesAlimento: 'alimentos_alias',
 };
 
 export const idConfig = (usuarioId: string, chave: string) =>
   uuidv5(`${usuarioId}|config_exercicio|${chave}`);
 export const idPreferencias = (usuarioId: string) => uuidv5(`${usuarioId}|preferencias`);
 export const idCheckin = (usuarioId: string, data: string) => uuidv5(`${usuarioId}|checkins|${data}`);
+export const idAlias = (usuarioId: string, texto: string) => uuidv5(`${usuarioId}|alimentos_alias|${texto}`);
 
 // id da linha remota de um registro local (config é por chave; preferências, uma por usuário)
 export function idRemoto(store: StoreSync, idLocal: string, usuarioId: string): string {
   if (store === 'configExercicios') return idConfig(usuarioId, idLocal);
   if (store === 'meta') return idPreferencias(usuarioId);
   if (store === 'checkins') return idCheckin(usuarioId, idLocal);
+  if (store === 'aliasesAlimento') return idAlias(usuarioId, idLocal);
   return idLocal;
 }
 
@@ -197,6 +206,28 @@ export function paraRemoto(store: StoreSync, r: unknown, usuarioId: string, em: 
       const m = r as FitaLocal;
       return { ...base, id: m.id, data: m.data, local: m.local, cm: m.cm };
     }
+    case 'planosAlimentares': {
+      const p = r as PlanoAlimentarLocal;
+      return {
+        ...base,
+        id: p.id,
+        origem: p.origem,
+        data_consulta: p.dataConsulta,
+        profissional: p.profissional,
+        arquivo_nome: p.arquivoNome,
+        criado_em: p.importadoEm,
+        estrutura: p.estrutura,
+      };
+    }
+    case 'aliasesAlimento': {
+      const a = r as AliasAlimentoLocal;
+      return {
+        ...base,
+        id: idAlias(usuarioId, a.texto),
+        texto_normalizado: a.texto,
+        alimento_id: a.alimentoId,
+      };
+    }
     case 'checkins': {
       const c = r as CheckinLocal;
       return {
@@ -230,6 +261,7 @@ export function paraRemoto(store: StoreSync, r: unknown, usuarioId: string, em: 
         vibrar: p.vibrar,
         manter_tela_ligada: p.manterTelaLigada,
         ultimo_backup: p.ultimoBackup,
+        nao_come: p.naoCome ?? [],
       };
     }
   }
@@ -384,6 +416,22 @@ export function doRemoto(tabela: string, l: LinhaRemota): RegistroLocal | null {
       };
       return { store: 'configExercicios', id: c.chave, registro: c };
     }
+    case 'planos_alimentares': {
+      const p: PlanoAlimentarLocal = {
+        id: l.id,
+        origem: l.origem === 'agente' ? 'agente' : l.origem === 'manual' ? 'manual' : 'nutridiet',
+        dataConsulta: txt(l.data_consulta),
+        profissional: txt(l.profissional),
+        arquivoNome: txt(l.arquivo_nome),
+        importadoEm: local(l.criado_em ?? l.atualizado_em)!,
+        estrutura: (l.estrutura as EstruturaPlanoAlimentar | null) ?? { dias: [], cabecalho: {} },
+      };
+      return { store: 'planosAlimentares', id: p.id, registro: p };
+    }
+    case 'alimentos_alias': {
+      const a: AliasAlimentoLocal = { texto: String(l.texto_normalizado), alimentoId: String(l.alimento_id) };
+      return { store: 'aliasesAlimento', id: a.texto, registro: a };
+    }
     case 'preferencias': {
       const p: Preferencias = {
         ...PREFERENCIAS_PADRAO,
@@ -392,6 +440,7 @@ export function doRemoto(tabela: string, l: LinhaRemota): RegistroLocal | null {
         vibrar: Boolean(l.vibrar ?? true),
         manterTelaLigada: Boolean(l.manter_tela_ligada ?? true),
         ultimoBackup: local(l.ultimo_backup),
+        naoCome: Array.isArray(l.nao_come) ? (l.nao_come as string[]) : [],
       };
       return { store: 'meta', id: 'preferencias', registro: { chave: 'preferencias', valor: p } };
     }

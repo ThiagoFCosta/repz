@@ -4,6 +4,7 @@ import type { ISODate, ISODateTime } from '../dominio/datas';
 import type { CardioPrescrito, ExercicioImportado, Fase, Mensagem, Progressao } from '../dominio/tipos';
 import type { EstadoTreino } from '../dominio/treino/maquina';
 import type { MedicaoBio, MedicaoFita, Pesagem } from '../dominio/corpo/corpo';
+import type { EstruturaPlanoAlimentar } from '../dominio/dieta/plano';
 export type { RegistroSugestao } from '../dominio/motor/snapshot';
 
 export interface ExercicioPrescrito extends ExercicioImportado {
@@ -95,6 +96,24 @@ export interface FitaLocal extends MedicaoFita {
   id: string;
 }
 
+// Plano alimentar (BRIEFING-v2 10, D38): documento com tipos de dia → refeições → itens; um ativo por vez
+// (meta `planoAlimentarAtivoId`, como o plano de treino)
+export interface PlanoAlimentarLocal {
+  id: string;
+  origem: 'nutridiet' | 'agente' | 'manual';
+  dataConsulta: ISODate | null;
+  profissional: string | null;
+  arquivoNome: string | null;
+  importadoEm: ISODateTime;
+  estrutura: EstruturaPlanoAlimentar;
+}
+
+// Vínculo confirmado na revisão: texto do nutricionista (normalizado) → alimento. Reaproveitado nas importações.
+export interface AliasAlimentoLocal {
+  texto: string;
+  alimentoId: string;
+}
+
 // Check-in de prontidão (BRIEFING-v2 7.3): um por dia
 export interface CheckinLocal {
   data: ISODate;
@@ -117,6 +136,9 @@ export interface Preferencias {
   manterTelaLigada: boolean;
   ultimoBackup: ISODateTime | null;
   nomeExibicao: string | null;
+  // alimentos que o usuário não come: ficam fora das substituições (BRIEFING-v2 10.3). Opcional para o backup da
+  // v1 continuar idêntico; ausente = lista vazia.
+  naoCome?: string[];
 }
 
 export const PREFERENCIAS_PADRAO: Preferencias = {
@@ -132,6 +154,7 @@ export type Persistencia = 'concedida' | 'negada' | 'indisponivel';
 // Store chave-valor
 export interface MetaValores {
   planoAtivoId: string | null;
+  planoAlimentarAtivoId: string | null;
   preferencias: Preferencias;
   persistencia: Persistencia;
 }
