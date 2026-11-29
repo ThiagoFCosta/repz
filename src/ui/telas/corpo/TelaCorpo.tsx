@@ -58,10 +58,10 @@ export function TelaCorpo() {
             : 'A tendência aparece com 6 pesagens em pelo menos uma semana.'}
         </p>
         <div className="corpo-heroi-acoes">
-          <Button variant="white" size="lg" onClick={() => setFolha('medidas')}>
+          <Button variant="secondary" onClick={() => setFolha('medidas')}>
             Medidas
           </Button>
-          <Button variant="primary" size="lg" onClick={() => setFolha('peso')}>
+          <Button variant="outline" onClick={() => setFolha('peso')}>
             Registrar peso
           </Button>
         </div>
@@ -86,7 +86,7 @@ export function TelaCorpo() {
       <Card
         title="Composição e medidas"
         actions={
-          <Button variant="secondary" size="sm" iconLeft="plus" onClick={() => setFolha('medidas')}>
+          <Button variant="secondary" size="sm" iconStart="plus" onClick={() => setFolha('medidas')}>
             Medidas
           </Button>
         }

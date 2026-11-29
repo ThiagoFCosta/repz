@@ -1,3 +1,4 @@
+import { Button } from '@ds';
 import { PorQue } from '../../componentes/PorQue';
 // Fim do treino (BRIEFING 9.6): duração, séries, volume, recordes e "Para o próximo treino" (7.6).
 
@@ -13,7 +14,7 @@ import {
 } from '../../../app/controlador-treino';
 import { navegar } from '../../../app/roteador';
 import { atualizacaoDisponivel } from '../../../app/pwa';
-import { Botao } from '../../componentes/basicos';
+
 import { duracaoTxt, ICONE_CARTAO, seriesTxt } from './formatos';
 
 function recordeTxt(r: Recorde): string {
@@ -127,17 +128,17 @@ export function Resumo({ a }: { a: TreinoAtivo }) {
 
       <div className="rodape-acao pilha">
         {pendentes && (
-          <Botao bloco variante="secundario" onClick={() => void despachar({ tipo: 'RETOMAR' })}>
+          <Button block variant="secondary" onClick={() => void despachar({ tipo: 'RETOMAR' })}>
             Voltar ao treino
-          </Botao>
+          </Button>
         )}
         <div className="acoes-lado">
-          <Botao variante="secundario" disabled={ocupado} onClick={() => void fechar('treino/cardio')}>
+          <Button variant="secondary" disabled={ocupado} onClick={() => void fechar('treino/cardio')}>
             Cardio
-          </Botao>
-          <Botao disabled={ocupado} onClick={() => void fechar()}>
+          </Button>
+          <Button disabled={ocupado} onClick={() => void fechar()}>
             Fechar
-          </Botao>
+          </Button>
         </div>
       </div>
     </div>

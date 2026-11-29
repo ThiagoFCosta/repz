@@ -1,7 +1,7 @@
 // Primeira senha (link do convite) ou senha nova (link de "esqueci a senha")
 
 import { useState, type FormEvent } from 'react';
-import { Button, Card, Input, Logo } from '@ds';
+import { Button, Card, TextField, Logo } from '@ds';
 import { definirSenha, usuarioAtual } from '../../../app/sessao';
 
 export function TelaDefinirSenha() {
@@ -24,7 +24,7 @@ export function TelaDefinirSenha() {
 
   return (
     <main className="login">
-      <Logo size={40} />
+      <Logo size={28} />
       <h1>Crie a sua senha</h1>
       <p className="muted">{usuarioAtual.value?.email}</p>
       <Card>
@@ -36,21 +36,21 @@ export function TelaDefinirSenha() {
             autoComplete="username"
             value={usuarioAtual.value?.email ?? ''}
           />
-          <Input
+          <TextField
             label="Senha"
             type="password"
             autoComplete="new-password"
             hint="Pelo menos 8 caracteres"
             value={senha}
-            onChange={(e) => setSenha(e.currentTarget.value)}
+            onChange={setSenha}
             required
           />
-          <Input
+          <TextField
             label="Repita a senha"
             type="password"
             autoComplete="new-password"
             value={confirmacao}
-            onChange={(e) => setConfirmacao(e.currentTarget.value)}
+            onChange={setConfirmacao}
             required
           />
           {erro && (
@@ -58,7 +58,7 @@ export function TelaDefinirSenha() {
               {erro}
             </p>
           )}
-          <Button type="submit" block size="lg" loading={ocupado} disabled={ocupado}>
+          <Button type="submit" block loading={ocupado} disabled={ocupado}>
             Salvar e entrar
           </Button>
         </form>

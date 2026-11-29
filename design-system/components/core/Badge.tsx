@@ -3,10 +3,10 @@ import { Icon, type IconName } from './Icon';
 import { cx } from './cx';
 import './Badge.css';
 
-export type BadgeTone = 'success' | 'danger' | 'warning' | 'neutral' | 'brand' | 'tint' | 'inverse' | 'outline' | 'owe';
+export type BadgeTone = 'success' | 'danger' | 'warning' | 'info' | 'neutral' | 'brand' | 'tint' | 'inverse' | 'outline' | 'owe';
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
-  /** `owe` (laranja) é adição do projeto para "Eu devo" (docs/04). */
+  /** `owe` é sinônimo de warning (mantido por compatibilidade). */
   tone?: BadgeTone;
   size?: 'sm' | 'md';
   shape?: 'rounded' | 'pill';

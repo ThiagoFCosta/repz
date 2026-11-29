@@ -8,7 +8,8 @@ import { canonica, chavesEquivalentes } from '../../../dados/repos/config';
 import { chavesHistorico, configs, hoje, treinoAberto } from '../../../app/estado';
 import { importacao, salvarRevisao } from '../../../app/importacao';
 import { navegar } from '../../../app/roteador';
-import { Botao, Cabecalho, Cartao, Etiqueta } from '../../componentes/basicos';
+import { Cabecalho, Cartao, Etiqueta } from '../../componentes/basicos';
+import { Button } from '@ds';
 import { seriesReps } from './formatos';
 
 function temHistorico(chave: string): boolean {
@@ -93,7 +94,7 @@ export function TelaRevisar() {
         <Cabecalho titulo="Revisar plano" voltar="/plano/importar" />
         <Cartao>
           <p>Nenhum plano lido para revisar.</p>
-          <Botao onClick={() => navegar('plano/importar')}>Importar plano</Botao>
+          <Button onClick={() => navegar('plano/importar')}>Importar plano</Button>
         </Cartao>
       </section>
     );
@@ -184,9 +185,9 @@ export function TelaRevisar() {
       {erro && <Cartao className="cartao-erro">{erro}</Cartao>}
 
       <div className="rodape-acao">
-        <Botao bloco onClick={() => void salvar()} disabled={salvando || !!treinoAberto.value}>
+        <Button block onClick={() => void salvar()} disabled={salvando || !!treinoAberto.value}>
           {salvando ? 'Salvando…' : 'Salvar e ativar plano'}
-        </Botao>
+        </Button>
       </div>
     </section>
   );

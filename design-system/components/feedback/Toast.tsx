@@ -5,11 +5,11 @@ import { IconButton } from '../core/IconButton';
 export type ToastTone = 'success' | 'danger' | 'warning' | 'info' | 'ai';
 
 const TONES: Record<ToastTone, { icon: IconName; fg: string; bg: string }> = {
-  success: { icon: 'circle-check', fg: 'var(--forest-900)', bg: 'var(--lime-400)' },
+  success: { icon: 'circle-check', fg: 'var(--on-flame)', bg: 'var(--success)' },
   danger: { icon: 'circle-x', fg: 'var(--text-on-danger)', bg: 'var(--surface-danger-strong)' },
-  warning: { icon: 'triangle-alert', fg: 'var(--amber-700)', bg: 'var(--amber-100)' },
-  info: { icon: 'info', fg: 'var(--forest-900)', bg: 'var(--forest-100)' },
-  ai: { icon: 'sparkles', fg: 'var(--forest-900)', bg: 'var(--lime-400)' },
+  warning: { icon: 'triangle-alert', fg: 'var(--on-flame)', bg: 'var(--warning)' },
+  info: { icon: 'info', fg: 'var(--on-flame)', bg: 'var(--info)' },
+  ai: { icon: 'sparkles', fg: 'var(--on-flame)', bg: 'var(--flame)' },
 };
 
 export interface ToastProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {

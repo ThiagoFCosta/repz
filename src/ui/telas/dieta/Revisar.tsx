@@ -128,9 +128,7 @@ export function RevisarDieta() {
       <section className="dieta">
         <Cabecalho titulo="Revisar plano alimentar" voltar="dieta" />
         <p>Nada para revisar. Importe o PDF do NutriDiet primeiro.</p>
-        <Button size="lg" onClick={() => navegar('dieta/importar')}>
-          Importar plano alimentar
-        </Button>
+        <Button onClick={() => navegar('dieta/importar')}>Importar plano alimentar</Button>
       </section>
     );
   const sessoes = planoAtivo.value?.sessoes.map((s) => s.nome) ?? [];
@@ -236,7 +234,7 @@ export function RevisarDieta() {
                           {(it.gramasEstimadas || it.gramas == null) && (
                             <CampoGramas it={it} onSalvar={(g) => alterarGramas(di, ri, ii, g)} />
                           )}
-                          <Button size="lg" variant="secondary" onClick={() => setBusca(it)}>
+                          <Button variant="secondary" onClick={() => setBusca(it)}>
                             Trocar
                           </Button>
                         </div>
@@ -261,7 +259,7 @@ export function RevisarDieta() {
             Falta{pend > 1 ? 'm' : ''} {pend} {pend > 1 ? 'itens' : 'item'} sem alimento ou sem gramas.
           </p>
         )}
-        <Button size="lg" block disabled={pend > 0 || salvando} onClick={() => void salvar()}>
+        <Button block disabled={pend > 0 || salvando} onClick={() => void salvar()}>
           Salvar plano alimentar
         </Button>
       </div>

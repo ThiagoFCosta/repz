@@ -1,11 +1,5 @@
-/* Entrada única dos tokens para o app (o Vite/Tailwind inlina os @import).
-   Ordem importa: theme-dark vem depois de colors/shadows para sobrescrever a camada semântica. */
-@import './fonts.css';
-@import './colors.css';
-@import './typography.css';
-@import './spacing.css';
-@import './radii.css';
-@import './shadows.css';
+/* Entrada única dos tokens do REPZ (o Vite/Tailwind inlina os @import). Ordem: primitivos → papéis → movimento → base. */
+@import './repz.css';
+@import './semantic.css';
 @import './motion.css';
-@import './theme-dark.css';
 @import './base.css' layer(base);

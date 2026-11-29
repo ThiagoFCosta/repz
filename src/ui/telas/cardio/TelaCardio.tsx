@@ -18,7 +18,8 @@ import type { CardioRealizado } from '../../../dados/tipos';
 import { cardios, hoje, mostrarAviso, planoAtivo } from '../../../app/estado';
 import { apagarCardio, gravarCardio } from '../../../app/historico';
 import { navegar } from '../../../app/roteador';
-import { Botao, Cabecalho, Cartao } from '../../componentes/basicos';
+import { Cabecalho, Cartao } from '../../componentes/basicos';
+import { Button } from '@ds';
 import { Folha } from '../../componentes/Folha';
 import { faixaTxt } from '../plano/formatos';
 
@@ -328,13 +329,13 @@ export function TelaCardio({ id }: { id?: string }) {
       )}
 
       <div className="rodape-acao pilha">
-        <Botao bloco disabled={!valido || ocupado} onClick={() => void salvar()}>
+        <Button block disabled={!valido || ocupado} onClick={() => void salvar()}>
           {existente ? 'Salvar' : 'Registrar cardio'}
-        </Botao>
+        </Button>
         {existente && (
-          <Botao bloco variante="perigo" disabled={ocupado} onClick={() => setConfirmar(true)}>
+          <Button block variant="danger" disabled={ocupado} onClick={() => setConfirmar(true)}>
             Excluir
-          </Botao>
+          </Button>
         )}
       </div>
 
@@ -346,12 +347,12 @@ export function TelaCardio({ id }: { id?: string }) {
             {nomeTipo}, {existente!.minutos} min. Não dá para desfazer.
           </p>
           <div className="acoes-lado">
-            <Botao variante="secundario" onClick={() => setConfirmar(false)}>
+            <Button variant="secondary" onClick={() => setConfirmar(false)}>
               Cancelar
-            </Botao>
-            <Botao variante="perigo" disabled={ocupado} onClick={() => void excluir()}>
+            </Button>
+            <Button variant="danger" disabled={ocupado} onClick={() => void excluir()}>
               Excluir cardio
-            </Botao>
+            </Button>
           </div>
         </Folha>
       )}

@@ -1,0 +1,57 @@
+@layer components {
+  .rz-balance__bar {
+    display: flex;
+    gap: var(--space-1);
+    height: 32px;
+  }
+  .rz-balance__seg {
+    border-radius: var(--radius-full);
+    min-width: 12px;
+  }
+  .rz-balance__seg--1 {
+    background: linear-gradient(90deg, var(--flame-light), var(--flame));
+  }
+  .rz-balance__seg--2 {
+    background: var(--data-2);
+  }
+  .rz-balance__seg--3 {
+    background: repeating-linear-gradient(90deg, var(--data-3) 0 2px, transparent 2px 5px);
+  }
+  .rz-balance__seg--rest {
+    background: var(--data-track);
+  }
+  .rz-balance__seg--tail {
+    flex: none;
+    width: 32px;
+  }
+  .rz-balance__legend {
+    display: flex;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+  }
+  .rz-balance__item {
+    flex: 1;
+    min-width: 0;
+  }
+  .rz-balance__name {
+    font: 500 15px/20px var(--font-sans);
+    color: var(--ink-muted);
+  }
+  .rz-balance__val {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font: 600 24px/28px var(--font-display);
+  }
+  .rz-balance__key {
+    width: 14px;
+    height: 4px;
+    min-width: 0;
+    border-radius: 2px;
+  }
+  .rz-balance__empty {
+    margin: var(--space-3) 0 0;
+    font: var(--text-caption);
+    color: var(--ink-muted);
+  }
+}

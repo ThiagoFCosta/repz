@@ -84,6 +84,14 @@ Cada push na `main` roda lint → typecheck → testes → build → verificaç�
 
 Se o nome do repositório mudar, ajuste `BASE` em `vite.config.ts`, a `baseURL` em `playwright.config.ts` e o `base` em `scripts/verificar-dist.mjs`.
 
+### Design system
+
+A identidade visual é o **REPZ** (tema escuro, laranja `flame`, Archivo Expanded + Geist). O contrato visual e a fonte da
+verdade dos tokens é o [`DESIGN.md`](DESIGN.md); a biblioteca de componentes está em [`design-system/`](design-system/README.md)
+(importe de `@ds`, nunca valores de cor, fonte, espaço ou raio escritos à mão). Com `npm run dev`, a vitrine de todos os
+componentes e estados fica em `/design-system`; os HTMLs de referência do export abrem com duplo clique em
+`design-system/reference/index.html` (ou `npm run reference`). Instruções para agentes: [`AGENTS.md`](AGENTS.md).
+
 ### Organização
 
 ```

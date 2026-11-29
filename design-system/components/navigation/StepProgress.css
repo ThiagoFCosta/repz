@@ -1,0 +1,21 @@
+@layer components {
+  .rz-steps {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+  }
+  .rz-steps__dash {
+    width: 16px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--data-track);
+    transition: width var(--duration-base) var(--ease-standard);
+  }
+  .rz-steps__dash--on {
+    width: 40px;
+    background: var(--ink);
+  }
+  .rz-steps__dash--done {
+    background: var(--ink-subtle);
+  }
+}

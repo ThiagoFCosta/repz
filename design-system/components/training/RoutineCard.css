@@ -1,0 +1,91 @@
+@layer components {
+  .rz-routine {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 168px;
+    padding: var(--space-4);
+    text-align: left;
+    font: inherit;
+    width: 100%;
+    transition:
+      border-color var(--duration-fast) var(--ease-standard),
+      transform var(--duration-fast) var(--ease-standard);
+  }
+  .rz-routine:hover {
+    border-color: var(--border-strong);
+  }
+  .rz-routine__actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .rz-routine__actions--today {
+    justify-content: space-between;
+  }
+  .rz-routine__title {
+    font: 500 20px/24px var(--font-sans);
+    margin: 0;
+  }
+  .rz-routine__meta {
+    font: var(--text-caption);
+    color: var(--ink-muted);
+    margin-top: var(--space-1);
+  }
+  .rz-routine__done {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-right: auto;
+    font: var(--text-caption);
+    color: var(--success);
+  }
+  .rz-routine--today {
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--flame-light) 0%, var(--flame-mid) 40%, var(--flame) 100%);
+    border-color: transparent;
+    color: var(--on-flame);
+    border-radius: var(--radius-xl);
+    min-height: 176px;
+  }
+  .rz-routine--today:hover {
+    border-color: transparent;
+  }
+  .rz-routine--today:active {
+    transform: scale(var(--press-scale));
+  }
+  .rz-routine--today .rz-routine__meta,
+  .rz-routine--today .rz-ticks__labels {
+    color: var(--on-flame);
+  }
+  .rz-routine--today .rz-ticks__tick {
+    background: var(--on-flame);
+    opacity: var(--opacity-faded);
+  }
+  .rz-routine--today .rz-ticks__tick--on {
+    background: var(--on-flame);
+    opacity: 1;
+  }
+  .rz-routine__today-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+    align-items: end;
+    flex: 1;
+  }
+  .rz-routine__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font: var(--text-label);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rz-routine {
+      transition: none;
+    }
+    .rz-routine--today:active {
+      transform: none;
+    }
+  }
+}

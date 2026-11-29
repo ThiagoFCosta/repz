@@ -1,0 +1,277 @@
+/* Vitrine /design-system (só desenvolvimento). Só tokens do REPZ. */
+.ds {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) var(--space-16);
+  color: var(--ink);
+}
+.ds-topo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.ds-topo h1,
+.ds h2,
+.ds h3 {
+  margin: 0;
+}
+.ds-sub,
+.ds-uso {
+  color: var(--ink-muted);
+}
+.ds-indice {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-6) 0;
+  padding: var(--space-3) 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.ds-indice a {
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+.ds-indice a:hover {
+  color: var(--ink);
+}
+.ds-secao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-8) 0;
+  border-bottom: 1px solid var(--border-subtle);
+  scroll-margin-top: var(--space-16);
+}
+.ds-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.ds-origem {
+  margin-left: var(--space-2);
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--surface-200);
+  color: var(--ink-subtle);
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.ds-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+.ds-linha--estados {
+  align-items: flex-end;
+}
+.ds-var {
+  min-width: var(--space-20);
+}
+.ds-coluna {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 28rem;
+}
+.ds-grade-2,
+.ds-grade-3 {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+}
+@media (min-width: 768px) {
+  .ds-grade-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ds-grade-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.ds-largo {
+  width: min(100%, 22rem);
+}
+.ds-estado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.ds-rotulo {
+  color: var(--ink-subtle);
+  text-transform: uppercase;
+}
+
+/* Estados forçados (a pseudo-classe não dá para congelar: replica a regra do componente) */
+.ds-forcar-hover .rz-btn--primary {
+  box-shadow: var(--glow-flame);
+}
+.ds-forcar-hover .rz-btn--outline {
+  background: var(--surface-100);
+}
+.ds-forcar-hover .rz-btn--secondary,
+.ds-forcar-hover .rz-btn--danger,
+.ds-forcar-hover .rz-chip,
+.ds-forcar-hover .rz-iconbtn {
+  background: var(--surface-300);
+}
+.ds-forcar-hover .rz-btn--ghost {
+  background: var(--surface-200);
+  color: var(--ink);
+}
+.ds-forcar-active .rz-btn,
+.ds-forcar-active .rz-iconbtn,
+.ds-forcar-active .rz-chip {
+  transform: scale(var(--press-scale));
+}
+.ds-forcar-focus .rz-focusable,
+.ds-forcar-focus .rz-chip {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.ds-forcar-focus .rz-field__box {
+  border-color: var(--flame-light);
+}
+
+/* Fundamentos */
+.ds-grade-cores {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+}
+.ds-cor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.ds-amostra {
+  height: var(--space-16);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+}
+.ds-gradiente {
+  display: flex;
+  align-items: flex-end;
+  height: var(--space-20);
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, var(--flame-light) 0%, var(--flame-mid) 45%, var(--flame) 100%);
+  color: var(--on-flame);
+}
+.ds-tipo {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  align-items: baseline;
+  gap: var(--space-4);
+  overflow-wrap: anywhere;
+}
+.ds-espaco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.ds-barra-espaco {
+  display: block;
+  height: var(--space-4);
+  background: var(--flame-mid);
+  border-radius: var(--radius-full);
+}
+.ds-raio,
+.ds-sombra {
+  display: grid;
+  place-items: center;
+  width: 8rem;
+  height: 5rem;
+  background: var(--surface-100);
+  border: 1px solid var(--border-subtle);
+}
+.ds-sombra {
+  border-radius: var(--radius-lg);
+}
+.ds-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface-100);
+  border: 1px solid var(--border-subtle);
+}
+.ds-logo--flame {
+  background: var(--flame);
+  color: var(--on-flame);
+}
+.ds-icones {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+}
+.ds-icones--densos {
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+}
+.ds-icone {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface-100);
+  color: var(--ink);
+  overflow: hidden;
+}
+.ds-icone .caption {
+  color: var(--ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-streaks {
+  padding: var(--space-10) var(--space-6);
+  gap: var(--space-12);
+}
+.ds-sidenav {
+  height: 26rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  width: fit-content;
+}
+.ds-shell {
+  height: 26rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+/* Padrões de tela */
+.ds-padroes {
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+}
+.ds-celular {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 40rem;
+  padding: var(--space-6) var(--space-4) var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+}
+.ds-celular--centro {
+  align-items: center;
+  text-align: center;
+}
+.ds-celular--centro p {
+  margin: 0;
+}
+.ds-celular-rodape {
+  margin-top: auto;
+  display: flex;
+  justify-content: center;
+}

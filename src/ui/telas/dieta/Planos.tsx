@@ -66,7 +66,7 @@ function NaoCome() {
           value={novo}
           onChange={(e) => setNovo(e.currentTarget.value)}
         />
-        <Button size="lg" type="submit" variant="secondary" disabled={!novo.trim()}>
+        <Button type="submit" variant="secondary" disabled={!novo.trim()}>
           Incluir
         </Button>
       </form>
@@ -106,7 +106,7 @@ export function PlanosDieta() {
                     </span>
                   </div>
                   {p.id !== ativo && (
-                    <Button size="lg" variant="secondary" onClick={() => void usar(p.id)}>
+                    <Button variant="secondary" onClick={() => void usar(p.id)}>
                       Usar este
                     </Button>
                   )}

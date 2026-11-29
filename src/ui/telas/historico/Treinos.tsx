@@ -18,7 +18,8 @@ import {
   type TreinoCompleto,
 } from '../../../app/historico';
 import { navegar } from '../../../app/roteador';
-import { Botao, Cabecalho, Cartao } from '../../componentes/basicos';
+import { Cabecalho, Cartao } from '../../componentes/basicos';
+import { Badge, Button } from '@ds';
 import { Folha } from '../../componentes/Folha';
 import { COMPARACAO_TXT } from '../cardio/TelaCardio';
 import { BotoesRir } from '../treino/Registro';
@@ -44,7 +45,10 @@ function LinhaCardio({ c }: { c: CardioRealizado }) {
       <span className="lista-treinos-data numero">{dataBR(c.data, true)}</span>
       <span className="lista-treinos-corpo">
         <span>
-          <span className="etiqueta etiqueta-cardio">Cardio</span> {c.tipo}
+          <Badge tone="warning" size="sm">
+            Cardio
+          </Badge>{' '}
+          {c.tipo}
         </span>
         <span className="muted pequeno numero">
           {detalhes.join(' · ')}
@@ -190,16 +194,16 @@ function LinhaSerie({
       </div>
       {!s.aquecimento && <BotoesRir valor={rir} aoMudar={setRir} rotulo={`RIR da ${rotulo}`} />}
       <div className="acoes-lado">
-        <Botao variante="secundario" onClick={() => setEditando(false)}>
+        <Button variant="secondary" onClick={() => setEditando(false)}>
           Cancelar
-        </Botao>
-        <Botao disabled={k == null || r == null || ocupado} onClick={() => void salvar()}>
+        </Button>
+        <Button disabled={k == null || r == null || ocupado} onClick={() => void salvar()}>
           Salvar {rotulo}
-        </Botao>
+        </Button>
       </div>
-      <Botao variante="texto" className="botao-excluir-serie" onClick={() => aoExcluir(s)}>
+      <Button variant="ghost" className="botao-excluir-serie" onClick={() => aoExcluir(s)}>
         Excluir {rotulo}
-      </Botao>
+      </Button>
     </li>
   );
 }
@@ -304,9 +308,9 @@ export function DetalheTreino({ id }: { id: string }) {
       {!series.length && <p className="muted">Este treino ficou sem séries.</p>}
 
       <div className="pilha">
-        <Botao bloco variante="perigo" onClick={() => setConfirmar({ tipo: 'treino' })}>
+        <Button block variant="danger" onClick={() => setConfirmar({ tipo: 'treino' })}>
           Excluir treino
-        </Botao>
+        </Button>
       </div>
 
       {confirmar && (
@@ -320,12 +324,12 @@ export function DetalheTreino({ id }: { id: string }) {
               : `${confirmar.s.variante}: ${formatarDecimal(confirmar.s.kg)} kg × ${confirmar.s.reps}. Não dá para desfazer.`}
           </p>
           <div className="acoes-lado">
-            <Botao variante="secundario" onClick={() => setConfirmar(null)}>
+            <Button variant="secondary" onClick={() => setConfirmar(null)}>
               Cancelar
-            </Botao>
-            <Botao variante="perigo" disabled={ocupado} onClick={() => void confirmarExclusao()}>
+            </Button>
+            <Button variant="danger" disabled={ocupado} onClick={() => void confirmarExclusao()}>
               {confirmar.tipo === 'treino' ? 'Excluir treino' : 'Excluir série'}
-            </Botao>
+            </Button>
           </div>
         </Folha>
       )}

@@ -42,7 +42,7 @@ export function ImportarDieta() {
         Selecione o PDF do plano alimentar exportado do NutriDiet. O app lê tudo no celular e calcula as
         calorias pela TACO; nada é enviado antes de você revisar e salvar.
       </p>
-      <Button size="lg" onClick={() => entrada.current?.click()} disabled={imp?.etapa === 'lendo'}>
+      <Button onClick={() => entrada.current?.click()} disabled={imp?.etapa === 'lendo'}>
         Selecionar PDF
       </Button>
       <input
@@ -90,7 +90,7 @@ export function ImportarDieta() {
 
       {e && !vazio && (
         <div className="rodape-acao">
-          <Button size="lg" block onClick={() => navegar('dieta/revisar')}>
+          <Button block onClick={() => navegar('dieta/revisar')}>
             Revisar plano alimentar
           </Button>
         </div>

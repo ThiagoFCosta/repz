@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Referência visual do export do REPZ (não é componente do app). Abre sozinho: tokens, CSS e JS do bundle
+     original e React 18 UMD locais (design-system/reference/). Componentes de verdade: design-system/components. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script src="../vendor/react.production.min.js"></script>
+<script src="../vendor/react-dom.production.min.js"></script>
+<script src="../bundle.js"></script>
+<meta charset="utf-8"><title>Chip — preview</title>
+<style>
+  .pv { padding: var(--space-4); display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; }
+  .pv-col { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); }
+  .pv-label { font: 500 11px/14px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-subtle); }
+  
+</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var R = window.Repz, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'pv-col' },
+    h('div', { className: 'pv', style: { padding: 0 } },
+      h(R.Chip, { size: 'lg', defaultSelected: true }, 'Segunda'), h(R.Chip, { size: 'lg' }, 'Terça'), h(R.Chip, { size: 'lg', defaultSelected: true }, 'Quarta'),
+      h(R.Chip, { size: 'lg' }, 'Quinta'), h(R.Chip, { size: 'lg', defaultSelected: true }, 'Sexta')),
+    h('div', { className: 'pv', style: { padding: 0 } },
+      h(R.Chip, null, 'Corpo todo'), h(R.Chip, null, 'Na academia'), h(R.Chip, { icon: 'calendar' }, 'Seg, Qua, Sex'))));
+</script>
+</body>
+</html>

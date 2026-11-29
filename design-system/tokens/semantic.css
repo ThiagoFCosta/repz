@@ -1,0 +1,211 @@
+/* REPZ — camada semântica (papéis). Adição do projeto: o export do REPZ só tem primitivos (repz.css).
+   Os componentes herdados do design system anterior e o CSS das telas (src/estilo) consomem papéis com estes
+   nomes; aqui cada papel aponta para um primitivo do REPZ, então trocar um valor em repz.css muda o app inteiro.
+   Regra: só var(--primitivo-repz) ou composição deles. Valor novo de verdade nasce em tokens.json + repz.css +
+   DESIGN.md, nunca aqui. Tema único (escuro): o REPZ não define tema claro (tokens.json → themes: [dark]). */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Superfícies */
+  --bg-page: var(--bg);
+  --bg-shell: var(--bg);
+  --surface-card: var(--surface-100);
+  --surface-card-hover: var(--surface-200);
+  --surface-subtle: var(--surface-100);
+  --surface-muted: var(--surface-200);
+  --surface-muted-hover: var(--surface-300);
+  --surface-sunken: var(--bg);
+  --surface-hover: var(--surface-200);
+  --surface-pressed: var(--surface-300);
+  --surface-nav-hover: var(--surface-200);
+  --surface-brand: var(--flame);
+  --surface-brand-hover: var(--flame-mid);
+  --surface-brand-soft: var(--flame-tint);
+  --surface-brand-tint: var(--flame-tint);
+  --surface-brand-gradient: linear-gradient(135deg, var(--flame-light) 0%, var(--flame-mid) 45%, var(--flame) 100%);
+  --surface-inverse: var(--ink);
+  --surface-inverse-hover: var(--data-2);
+  --surface-success: color-mix(in srgb, var(--success) 14%, transparent);
+  --surface-danger: color-mix(in srgb, var(--danger) 14%, transparent);
+  --surface-danger-strong: var(--danger);
+  --surface-danger-strong-hover: var(--danger);
+  --surface-warning: color-mix(in srgb, var(--warning) 14%, transparent);
+  --surface-info: color-mix(in srgb, var(--info) 14%, transparent);
+  /* "↓ reduzir" das sugestões de carga: âmbar suave (o laranja é da marca, não pode significar queda) */
+  --surface-owe: color-mix(in srgb, var(--warning) 14%, transparent);
+  --surface-notify: var(--flame);
+  --surface-overlay: var(--overlay);
+
+  /* Bordas (--border-subtle e --border-strong já vêm do REPZ) */
+  --border-default: var(--border-subtle);
+  --border-hover: var(--border-strong);
+  --border-divider: var(--border-subtle);
+  --border-brand: var(--flame);
+  --border-brand-soft: var(--flame-glow);
+  --border-inverse: var(--ink);
+  --border-danger: var(--danger);
+  --border-danger-strong: var(--danger);
+  --control-border: var(--border-strong);
+  --control-border-hover: var(--ink-muted);
+  --control-track: var(--data-track);
+  --control-thumb: var(--ink);
+  --accent-on-inverse: var(--flame);
+
+  /* Texto */
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-muted);
+  --text-tertiary: var(--ink-subtle);
+  --text-placeholder: var(--ink-subtle);
+  --text-disabled: var(--ink-subtle);
+  --text-accent: var(--flame-light);
+  --text-on-brand: var(--on-flame);
+  --text-on-inverse: var(--on-flame);
+  --text-on-inverse-secondary: var(--on-flame);
+  --text-on-danger: var(--on-flame);
+  --text-positive: var(--ink);
+  --text-negative: var(--danger);
+  --text-success: var(--success);
+  --text-success-strong: var(--success);
+  --text-danger: var(--danger);
+  --text-danger-strong: var(--danger);
+  --text-warning: var(--warning);
+  --text-info: var(--info);
+  --text-owe: var(--warning);
+  --text-owed: var(--success);
+  --text-link: var(--flame-light);
+  --text-link-hover: var(--flame);
+
+  /* Ícones */
+  --icon-primary: var(--ink);
+  --icon-secondary: var(--ink-subtle);
+  --icon-brand: var(--flame);
+
+  /* Gráficos (séries ordenadas; a 3ª leva hachura) */
+  --chart-1: var(--data-1);
+  --chart-2: var(--data-2);
+  --chart-3: var(--data-3);
+  --chart-4: var(--ink-subtle);
+  --chart-5: var(--surface-300);
+  --chart-grid: var(--border-subtle);
+  --chart-track: var(--data-track);
+  --chart-highlight: var(--flame-tint);
+  --chart-crosshair: var(--flame-light);
+  --chart-area: var(--flame-tint);
+  --gauge-1: var(--danger);
+  --gauge-2: var(--warning);
+  --gauge-3: var(--flame-light);
+  --gauge-4: var(--flame);
+  --gauge-5: var(--success);
+
+  /* Foco */
+  --focus-ring: var(--focus);
+  --focus-ring-danger: var(--danger);
+
+  /* Sombras e brilhos (profundidade por luz) */
+  --shadow-none: none;
+  --shadow-xs: var(--shadow-card);
+  --shadow-sm: var(--shadow-card);
+  --shadow-md: var(--shadow-card);
+  --shadow-lg: var(--shadow-card);
+  --shadow-raised: var(--shadow-card);
+  --shadow-inset: inset 0 0 0 1px var(--border-subtle);
+  --shadow-focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--focus);
+  --shadow-nav-active: none;
+  --shadow-popover: var(--shadow-card);
+  --shadow-dialog: var(--shadow-card);
+  --blur-overlay: 6px;
+}
+
+:root {
+  /* Espaço: o REPZ define 0-5…16; meios-passos para dados densos e aliases de layout */
+  --space-0: 0;
+  --space-1-5: 6px;
+  --space-2-5: 10px;
+  --space-3-5: 14px;
+  --space-7: 28px;
+  --space-20: 80px;
+  --control-h-sm: var(--control-sm);
+  --control-h-md: var(--control-md);
+  --control-h-lg: var(--control-lg);
+  --touch-target: var(--control-md);
+  --card-padding: var(--space-4);
+  --card-padding-lg: var(--space-5);
+  --grid-gap: var(--space-3);
+  --page-padding: var(--space-8);
+  --page-padding-mobile: var(--space-4);
+  --sidebar-w: var(--sidebar-width);
+  --sidebar-w-collapsed: 72px;
+  --topbar-h: var(--control-lg);
+  --topbar-h-mobile: var(--control-lg);
+  --bp-sm: 640px;
+  --bp-md: var(--bp-tablet);
+  --bp-lg: var(--bp-desktop);
+  --bp-xl: 1280px;
+  --bp-2xl: var(--bp-wide);
+  --z-sticky: 10;
+  --z-drawer: 40;
+  --z-overlay: 50;
+  --z-dialog: 60;
+  --z-toast: 70;
+  --z-tooltip: 80;
+
+  /* Raios: o REPZ define sm 10 · md 16 · lg 24 · xl 32 · full; papéis apontam para eles */
+  --radius-none: 0;
+  --radius-xs: 4px;
+  --radius-2xl: var(--radius-lg);
+  --radius-3xl: var(--radius-xl);
+  --radius-4xl: var(--radius-xl);
+  --radius-pill: var(--radius-full);
+  --radius-card: var(--radius-lg);
+  --radius-tile: var(--radius-md);
+  --radius-control: var(--radius-md);
+  --radius-badge: var(--radius-full);
+  --radius-button: var(--radius-full);
+  --radius-icon-btn: var(--radius-full);
+  --radius-app-frame: var(--radius-xl);
+
+  /* Tipografia: famílias (--font-display/sans/mono) vêm do REPZ; tamanhos-escala apontam para os estilos */
+  --font-body: var(--font-sans);
+  --weight-light: 300;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --text-2xs: 11px; /* overline */
+  --text-xs: 12px; /* caption */
+  --text-sm: 14px; /* label */
+  --text-base: 15px; /* body */
+  --text-md: 15px; /* body */
+  --text-lg: 17px; /* subtitle */
+  --text-xl: 20px; /* title */
+  --text-2xl: 26px; /* headline */
+  --text-3xl: 32px; /* display-md */
+  --text-4xl: 32px; /* display-md */
+  --text-5xl: 48px; /* display-lg */
+  --text-6xl: 72px; /* display-xl */
+  --text-display: 72px; /* display-xl */
+  --leading-tight: 1.1;
+  --leading-snug: 1.25;
+  --leading-normal: 1.45;
+  --leading-relaxed: 1.6;
+  --tracking-tight: -0.02em;
+  --tracking-snug: -0.01em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.04em;
+  --tracking-caps: 0.08em;
+  --type-display: var(--text-display-xl);
+  --type-h1: var(--text-headline);
+  --type-h2: var(--text-title);
+  --type-h3: var(--text-subtitle);
+  --type-card-title: var(--text-title);
+  --type-body: var(--text-body);
+  --type-body-sm: var(--text-label);
+  --type-caption: var(--text-caption);
+  --type-label: var(--text-label);
+  --type-overline: var(--text-overline);
+  --type-amount-xl: var(--text-display-lg);
+  --type-amount-lg: var(--text-display-md);
+  --type-amount-md: var(--text-data-lg);
+  --type-mono: var(--text-data-sm);
+}

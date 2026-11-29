@@ -4,7 +4,8 @@ import { formatarDecimal } from '../../../dominio/numeros';
 import { rodada, totalSeries } from '../../../dominio/treino/biset';
 import type { Etapa } from '../../../dominio/treino/maquina';
 import { despachar, preenchimentoDoItem, type TreinoAtivo } from '../../../app/controlador-treino';
-import { Botao, Etiqueta } from '../../componentes/basicos';
+import { Etiqueta } from '../../componentes/basicos';
+import { Button } from '@ds';
 import { useRelogio } from '../../componentes/relogio';
 import { mmss } from './formatos';
 
@@ -47,23 +48,23 @@ export function Descanso({ a, etapa }: { a: TreinoAtivo; etapa: Extract<Etapa, {
 
       <div className="rodape-acao">
         <div className="descanso-acoes">
-          <Botao
-            variante="secundario"
+          <Button
+            variant="secondary"
             aria-label="−15 s: menos 15 segundos"
             onClick={() => void despachar({ tipo: 'AJUSTAR_DESCANSO', segundos: -15 })}
           >
             −15 s
-          </Botao>
-          <Botao aria-label="Pular descanso" onClick={() => void despachar({ tipo: 'PULAR_DESCANSO' })}>
+          </Button>
+          <Button aria-label="Pular descanso" onClick={() => void despachar({ tipo: 'PULAR_DESCANSO' })}>
             Pular
-          </Botao>
-          <Botao
-            variante="secundario"
+          </Button>
+          <Button
+            variant="secondary"
             aria-label="+15 s: mais 15 segundos"
             onClick={() => void despachar({ tipo: 'AJUSTAR_DESCANSO', segundos: 15 })}
           >
             +15 s
-          </Botao>
+          </Button>
         </div>
       </div>
     </div>

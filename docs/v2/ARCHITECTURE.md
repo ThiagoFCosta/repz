@@ -50,14 +50,14 @@
 
 ```
 App_Treino/
-  BRIEFING.md · BRIEFING-v2.md · README.md · AGENTS.md · CLAUDE.md · DESIGN.md    # DESIGN.md e AGENTS.md vêm do Prisma (adaptados)
+  BRIEFING.md · BRIEFING-v2.md · README.md · AGENTS.md · CLAUDE.md · DESIGN.md    # DESIGN.md = contrato visual REPZ (D57); CLAUDE.md importa AGENTS.md
   netlify.toml                                                                        # headers do Prisma + CSP com o Supabase
   docs/  ARCHITECTURE.md · PLAN.md · VALIDACAO.md (v1)
          v2/ ARCHITECTURE.md · PLAN.md · DECISOES.md · VALIDACAO.md (por marco)
          Repz - Mockup identidade Prisma.pdf
   referencia/            # v1 (parser) e dieta/ (protótipos da v2); fora do build e do lint
   dados-reais/           # NO .gitignore: PDF do NutriDiet, backups, prints
-  design-system/         # copiado do Prisma; marca trocada para Repz
+  design-system/         # biblioteca REPZ (D57): tokens, componentes, guidelines, lint, reference/ (HTMLs do export)
   supabase/
     config.toml
     migrations/          # AAAAMMDDhhmmss_vN_assunto.sql
@@ -148,12 +148,25 @@ Troca **de uma vez, dentro do marco V1**, numa sequência de commits pequenos, c
 
 ## 6. Design system
 
-- **Cópia** de `design-system/` e `DESIGN.md` do Prisma, com o lint de aderência (`design-system/lint/adherence.js`) e o alias `@ds`. Troca só da **marca**: nome "Repz" e um logo provisório no `Logo` (o `logo-mark.png` do Prisma sai). Paleta lime/forest, fontes Urbanist, Plus Jakarta Sans e Space Grotesk e todos os tokens ficam.
-- A Inter e os `tokens.css`/`componentes.css` da v1 saem. O contraste AA da D28 é reconferido com os tokens do Prisma (o E2E de axe continua).
-- **Tema:** segue o sistema (`prefers-color-scheme`), como no Prisma, com o `theme-dark.css` dele. Preferência opcional "claro/escuro/sistema" em `preferencias.tema`.
-- **Componentes novos do Repz** (fora do `@ds`, em `ui/componentes/`, só com tokens): seletor de RIR, campo de carga com ±salto, cartão de sugestão ↑ = ↓ !, cronômetro de descanso, folha de check-in, selo "Offline · salvo no celular". Cores das sugestões: ↑ `surface-brand`/lime, = cinza, ↓ `text-owe`/`surface-owe`, ! `warning`. Nunca azul ou roxo (o azul das variantes e o roxo dos bi-sets da v1 também saem).
-- **Ícones:** Lucide do `@ds` (113 SVGs). Ícone de treino na barra inferior: o "activity" do mockup.
-- **Galeria** `/design-system` (como no Prisma), só no build de desenvolvimento.
+> Atualizada pela **D57** (29/11/2026): a identidade do Prisma (lime/forest, Urbanist) foi trocada pelo design system **REPZ**.
+> O texto anterior desta seção está no histórico do git; o contrato antigo, em `docs/legado/DESIGN-prisma.md`.
+
+- **Biblioteca REPZ** em `design-system/` (export do Claude Design triado e portado), alias `@ds` e lint de aderência
+  (`design-system/lint/`: ESLint para TS/TSX e `css-tokens.mjs` para o CSS do app). Contrato visual e fonte da verdade dos
+  tokens: `DESIGN.md` (formato Google Labs/Stitch). Mapa e regras: `design-system/README.md`.
+- **Tokens:** primitivos do REPZ em `tokens/repz.css` (de `tokens.json`); `tokens/semantic.css` mantém os papéis do
+  sistema anterior (`--text-primary`, `--surface-card`…) apontando para os primitivos, para o CSS da v1
+  (`src/estilo/componentes.css`, via `src/estilo/tokens.css`) e os componentes herdados não precisarem de reescrita.
+  Espaços, tamanhos de fonte e raios literais do CSS da v1 viraram tokens.
+- **Tema:** único, escuro (o REPZ não define tema claro). `color-scheme: dark`, `theme-color` = `bg`.
+- **Componentes:** 18 do REPZ (Button, SetRow, NumberStepper, TabBar, SideNav…) + 27 herdados do Prisma restilizados. O
+  `Botao`/`Cartao`/`Pilula`/`Etiqueta` da v1 viraram `Button`/`Card`/`Badge` do `@ds`. Componentes específicos do Repz
+  continuam em `ui/componentes/` (seletor de RIR, campo de carga, check-in, selo offline), só com tokens. Cores das
+  sugestões: ↑ `flame`, = neutro, ↓ e ! `warning` — o laranja da marca nunca significa queda.
+- **Navegação:** `TabBar` flutuante (Início · Corpo · Treino · Dieta · Coach) e gaveta com `SideNav` no menu ☰.
+- **Ícones e marca:** 27 glifos do REPZ + extensão Lucide (traço 1.75); logos e monograma Z oficiais em
+  `design-system/assets/logos` (o ícone do app é o Z branco sobre `flame`, gerado por `scripts/gerar-icones.mjs`).
+- **Vitrine** `/design-system`, só no build de desenvolvimento; HTMLs de referência do export em `design-system/reference/`.
 
 ---
 

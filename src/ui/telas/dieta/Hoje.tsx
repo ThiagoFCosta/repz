@@ -74,7 +74,7 @@ export function HojeDieta() {
             Importe o PDF do NutriDiet para consultar as refeições do dia e as substituições. Tudo é lido no
             celular.
           </p>
-          <Button size="lg" block onClick={() => navegar('dieta/importar')}>
+          <Button block onClick={() => navegar('dieta/importar')}>
             Importar plano alimentar
           </Button>
         </Card>

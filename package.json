@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview --port 4173 --strictPort",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint . && prettier --check .",
+    "lint": "eslint . && node design-system/lint/css-tokens.mjs && prettier --check .",
     "format": "prettier --write .",
     "test": "vitest run",
     "test:cobertura": "vitest run --coverage",
@@ -18,7 +18,8 @@
     "test:rls": "vitest run tests/rls",
     "db:push": "supabase db push --linked",
     "db:seeds": "node scripts/gerar-seeds.mjs",
-    "deploy:netlify": "npm run build && npm run check:dist && node scripts/publicar-netlify.mjs"
+    "deploy:netlify": "npm run build && npm run check:dist && node scripts/publicar-netlify.mjs",
+    "reference": "node design-system/reference/servir.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.118.0",

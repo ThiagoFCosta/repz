@@ -1,7 +1,11 @@
 @layer components {
 .pr-msg__dots{display:inline-flex;gap:4px;padding:4px 0}
-.pr-msg__dots span{width:6px;height:6px;border-radius:50%;background:var(--forest-400);animation:pr-dots 1.2s infinite}
+.pr-msg__dots span{width:6px;height:6px;border-radius:50%;background:var(--ink-subtle);animation:pr-dots 1.2s infinite}
 .pr-msg__dots span:nth-child(2){animation-delay:.15s}
 .pr-msg__dots span:nth-child(3){animation-delay:.3s}
+/* Avatar do coach: monograma Z sobre flame (assets/logos) */
+.pr-msg__avatar{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:var(--radius-full);background:var(--flame)}
+.pr-msg__avatar img{width:16px;height:16px;filter:brightness(0)}
+.pr-msg__avatar--thinking{box-shadow:var(--glow-flame)}
 @keyframes pr-dots{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-2px)}}
 }

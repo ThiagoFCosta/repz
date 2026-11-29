@@ -43,9 +43,6 @@ export function FolhaCheckin({
           <IconButton
             icon="minus"
             label="Menos meia hora"
-            variant="white"
-            shape="circle"
-            size="lg"
             disabled={sono <= 0}
             onClick={() => setSono((s) => Math.max(0, s - 0.5))}
           />
@@ -55,9 +52,6 @@ export function FolhaCheckin({
           <IconButton
             icon="plus"
             label="Mais meia hora"
-            variant="white"
-            shape="circle"
-            size="lg"
             disabled={sono >= 14}
             onClick={() => setSono((s) => Math.min(14, s + 0.5))}
           />
@@ -82,8 +76,7 @@ export function FolhaCheckin({
         <div className="pilha">
           <Button
             block
-            size="lg"
-            variant="brand"
+            variant="primary"
             loading={ocupado}
             disabled={ocupado}
             onClick={() => void comecar(false)}

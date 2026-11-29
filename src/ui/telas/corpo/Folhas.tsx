@@ -97,7 +97,7 @@ export function FolhaPeso({ aoFechar }: { aoFechar: () => void }) {
           <input type="checkbox" checked={jejum} onChange={(e) => setJejum(e.currentTarget.checked)} />
           Em jejum (ao acordar)
         </label>
-        <Button block size="lg" disabled={!ok || ocupado} loading={ocupado} onClick={() => void salvar()}>
+        <Button block disabled={!ok || ocupado} loading={ocupado} onClick={() => void salvar()}>
           Salvar peso
         </Button>
       </div>
@@ -138,7 +138,7 @@ export function FolhaMedidas({ aoFechar }: { aoFechar: () => void }) {
             />
           ))}
         </div>
-        <Button block size="lg" disabled={!ok || ocupado} loading={ocupado} onClick={() => void salvar()}>
+        <Button block disabled={!ok || ocupado} loading={ocupado} onClick={() => void salvar()}>
           Salvar medidas
         </Button>
       </div>
@@ -215,7 +215,7 @@ export function FolhaBio({ aoFechar }: { aoFechar: () => void }) {
         <p className="muted pequeno">
           Também dá para mandar o print do relógio para o Claude (conector, marco V7).
         </p>
-        <Button block size="lg" disabled={!ok || ocupado} loading={ocupado} onClick={() => void salvar()}>
+        <Button block disabled={!ok || ocupado} loading={ocupado} onClick={() => void salvar()}>
           Salvar
         </Button>
       </div>

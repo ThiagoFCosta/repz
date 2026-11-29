@@ -19,7 +19,8 @@ import {
   semanaAtual,
 } from '../../../app/estado';
 import { navegar } from '../../../app/roteador';
-import { Botao, Cabecalho, Cartao, Etiqueta, Pilula } from '../../componentes/basicos';
+import { Cabecalho, Cartao, Etiqueta, Pilula } from '../../componentes/basicos';
+import { Button } from '@ds';
 import { alterarPreferencias } from '../../../dados/repos/meta';
 import type { Preferencias } from '../../../dados/tipos';
 import { CartaoExportar, CartaoRestaurar } from './Dados';
@@ -186,23 +187,23 @@ export function TelaPlanoDados() {
                 {pilulaSemana.value && <Pilula>{pilulaSemana.value}</Pilula>}
               </div>
               <div className="passo">
-                <Botao
-                  variante="secundario"
+                <Button
+                  variant="secondary"
                   aria-label="Semana anterior"
                   disabled={semana.semana === 1}
                   onClick={() => void mudarSemana(-1)}
                 >
                   −
-                </Botao>
+                </Button>
                 <span className="passo-valor numero">{semana.semana}</span>
-                <Botao
-                  variante="secundario"
+                <Button
+                  variant="secondary"
                   aria-label="Próxima semana"
                   disabled={semana.semana === semana.totalSemanas}
                   onClick={() => void mudarSemana(1)}
                 >
                   +
-                </Botao>
+                </Button>
               </div>
             </div>
             <p className="muted pequeno">
@@ -222,9 +223,9 @@ export function TelaPlanoDados() {
       <ListaExercicios plano={plano} />
 
       <div className="pilha">
-        <Botao variante="secundario" bloco onClick={() => navegar('plano/importar')}>
+        <Button variant="secondary" block onClick={() => navegar('plano/importar')}>
           Importar novo plano
-        </Botao>
+        </Button>
       </div>
 
       {anteriores.length > 0 && (

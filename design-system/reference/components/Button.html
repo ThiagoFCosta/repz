@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Referência visual do export do REPZ (não é componente do app). Abre sozinho: tokens, CSS e JS do bundle
+     original e React 18 UMD locais (design-system/reference/). Componentes de verdade: design-system/components. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script src="../vendor/react.production.min.js"></script>
+<script src="../vendor/react-dom.production.min.js"></script>
+<script src="../bundle.js"></script>
+<meta charset="utf-8"><title>Button — preview</title>
+<style>
+  .pv { padding: var(--space-4); display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; }
+  .pv-col { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); }
+  .pv-label { font: 500 11px/14px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-subtle); }
+  
+</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var R = window.Repz, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'pv-col' },
+    h('div', { className: 'pv' , style: { padding: 0 } },
+      h(R.Button, { variant: 'primary', iconEnd: 'arrow-right' }, 'Iniciar treino'),
+      h(R.Button, { variant: 'outline' }, 'Concluir'),
+      h(R.Button, { variant: 'secondary', iconStart: 'plus' }, 'Adicionar exercício'),
+      h(R.Button, { variant: 'ghost' }, 'Pular descanso')),
+    h('div', { className: 'pv', style: { padding: 0 } },
+      h(R.Button, { variant: 'outline', size: 'sm', iconEnd: 'arrow-right' }, 'Próximo'),
+      h(R.Button, { variant: 'secondary', size: 'sm', iconStart: 'sparkles' }, 'Gerar com IA'),
+      h(R.Button, { variant: 'danger', size: 'sm' }, 'Excluir rotina'),
+      h(R.Button, { variant: 'primary', size: 'sm', disabled: true }, 'Salvar'))));
+</script>
+</body>
+</html>

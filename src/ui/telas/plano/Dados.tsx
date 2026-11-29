@@ -14,7 +14,8 @@ import {
 } from '../../../app/dados';
 import { mostrarAviso, treinoAberto } from '../../../app/estado';
 import { navegar } from '../../../app/roteador';
-import { Botao, Cartao } from '../../componentes/basicos';
+import { Cartao } from '../../componentes/basicos';
+import { Button } from '@ds';
 import { Folha } from '../../componentes/Folha';
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
@@ -37,25 +38,25 @@ export function CartaoExportar() {
   return (
     <Cartao titulo="Exportar">
       <div className="pilha pilha-justa">
-        <Botao
-          variante="secundario"
-          bloco
+        <Button
+          variant="secondary"
+          block
           disabled={!!ocupado}
           onClick={() => void executar('pdf', exportarPdf)}
         >
           {ocupado === 'pdf' ? 'Gerando PDF…' : 'Histórico em PDF'}
-        </Botao>
-        <Botao
-          variante="secundario"
-          bloco
+        </Button>
+        <Button
+          variant="secondary"
+          block
           disabled={!!ocupado}
           onClick={() => void executar('csv', exportarCsv)}
         >
           Planilha CSV
-        </Botao>
-        <Botao bloco disabled={!!ocupado} onClick={() => void executar('backup', exportarBackup)}>
+        </Button>
+        <Button block disabled={!!ocupado} onClick={() => void executar('backup', exportarBackup)}>
           Backup completo (.json)
-        </Botao>
+        </Button>
       </div>
       <p className="muted pequeno">
         O backup guarda tudo: planos, treinos, cardio e ajustes. Guarde o arquivo fora do celular (e-mail,
@@ -113,12 +114,12 @@ function FolhaRestaurar({ lido, aoFechar }: { lido: BackupLido; aoFechar: () => 
         </p>
       ) : etapa === 'escolher' ? (
         <div className="pilha">
-          <Botao variante="secundario" bloco onClick={() => setEtapa('mesclar')}>
+          <Button variant="secondary" block onClick={() => setEtapa('mesclar')}>
             Mesclar com os dados deste celular
-          </Botao>
-          <Botao variante="perigo" bloco onClick={() => setEtapa('substituir')}>
+          </Button>
+          <Button variant="danger" block onClick={() => setEtapa('substituir')}>
             Substituir tudo
-          </Botao>
+          </Button>
         </div>
       ) : etapa === 'mesclar' ? (
         <>
@@ -127,12 +128,12 @@ function FolhaRestaurar({ lido, aoFechar }: { lido: BackupLido; aoFechar: () => 
             excluídos aqui depois do backup voltam.
           </p>
           <div className="pilha">
-            <Botao bloco disabled={restaurando.value} onClick={() => void confirmar('mesclar')}>
+            <Button block disabled={restaurando.value} onClick={() => void confirmar('mesclar')}>
               Mesclar dados
-            </Botao>
-            <Botao variante="texto" bloco onClick={() => setEtapa('escolher')}>
+            </Button>
+            <Button variant="ghost" block onClick={() => setEtapa('escolher')}>
               Voltar
-            </Botao>
+            </Button>
           </div>
         </>
       ) : (
@@ -148,17 +149,17 @@ function FolhaRestaurar({ lido, aoFechar }: { lido: BackupLido; aoFechar: () => 
             <p className="muted pequeno">Tudo o que está neste celular também está no backup.</p>
           )}
           <div className="pilha">
-            <Botao
-              variante="perigo"
-              bloco
+            <Button
+              variant="danger"
+              block
               disabled={restaurando.value}
               onClick={() => void confirmar('substituir')}
             >
               Apagar e substituir tudo
-            </Botao>
-            <Botao variante="texto" bloco onClick={() => setEtapa('escolher')}>
+            </Button>
+            <Button variant="ghost" block onClick={() => setEtapa('escolher')}>
               Voltar
-            </Botao>
+            </Button>
           </div>
         </>
       )}
@@ -190,9 +191,9 @@ export function CartaoRestaurar({ titulo = 'Restaurar backup' }: { titulo?: stri
       <p className="muted pequeno">
         Escolha um arquivo treino-backup-….json. Antes de gravar, o app mostra o que tem nele.
       </p>
-      <Botao variante="secundario" bloco onClick={() => entrada.current?.click()}>
+      <Button variant="secondary" block onClick={() => entrada.current?.click()}>
         Escolher arquivo de backup
-      </Botao>
+      </Button>
       <input
         ref={entrada}
         type="file"

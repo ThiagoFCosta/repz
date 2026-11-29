@@ -8,7 +8,7 @@ export interface LegendProps extends HTMLAttributes<HTMLUListElement> {
   shape?: 'square' | 'dot';
 }
 
-const LIGHT_SWATCHES = ['var(--forest-100)', 'var(--gray-100)', 'var(--chart-3)', 'var(--chart-5)'];
+const LIGHT_SWATCHES = ['var(--data-2)', 'var(--surface-300)', 'var(--chart-3)', 'var(--chart-5)'];
 
 export function Legend({ items = [], direction = 'row', shape = 'square', style, ...rest }: LegendProps) {
   const col = direction === 'column';

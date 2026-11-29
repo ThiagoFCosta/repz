@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { AIOrb } from './AIOrb';
+import monogram from '../../assets/logos/repz-monogram-z-white.svg';
 import { IconButton } from '../core/IconButton';
 import './ChatMessage.css';
 
@@ -20,7 +20,7 @@ export function ChatMessage({ role = 'assistant', children, time, pending = fals
   const user = role === 'user';
   return (
     <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', justifyContent: user ? 'flex-end' : 'flex-start', ...style }}>
-      {!user ? <AIOrb size={30} thinking={pending} /> : null}
+      {!user ? <span className={pending ? 'pr-msg__avatar pr-msg__avatar--thinking' : 'pr-msg__avatar'} aria-hidden="true"><img src={monogram} alt="" /></span> : null}
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: user ? 'flex-end' : 'flex-start', gap: 6, maxWidth: 'min(560px, 82%)' }}>
         <div style={{ padding: '11px 14px', borderRadius: user ? '16px 16px 4px 16px' : '4px 16px 16px 16px', background: user ? 'var(--surface-inverse)' : 'var(--surface-card)', color: user ? 'var(--text-on-inverse)' : 'var(--text-primary)', boxShadow: user ? 'none' : `inset 0 0 0 1px ${error ? 'var(--border-danger)' : 'var(--border-default)'}`, font: '400 var(--text-base)/1.55 var(--font-sans)', textWrap: 'pretty' }}>
           {pending ? (
@@ -33,9 +33,9 @@ export function ChatMessage({ role = 'assistant', children, time, pending = fals
             {time ? <span style={{ marginRight: 6 }}>{time}</span> : null}
             {actions && !user ? (
               <>
-                <IconButton icon="copy" label="Copiar" size="sm" iconSize={14} />
-                <IconButton icon="thumbs-up" label="Útil" size="sm" iconSize={14} />
-                <IconButton icon="thumbs-down" label="Não útil" size="sm" iconSize={14} />
+                <IconButton icon="copy" label="Copiar" size="sm" tone="ghost" />
+                <IconButton icon="thumbs-up" label="Útil" size="sm" tone="ghost" />
+                <IconButton icon="thumbs-down" label="Não útil" size="sm" tone="ghost" />
               </>
             ) : null}
           </div>

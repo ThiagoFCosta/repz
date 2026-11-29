@@ -77,8 +77,9 @@ export default defineConfig({
         scope: '.',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#F5F5F5',
-        theme_color: '#F5F5F5',
+        // token bg do REPZ (design-system/tokens/tokens.json); o app tem tema único escuro
+        background_color: '#050505',
+        theme_color: '#050505',
         icons: [
           { src: 'icones/icone-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icones/icone-512.png', sizes: '512x512', type: 'image/png' },

@@ -16,6 +16,11 @@ body,
   visibility: visible;
 }
 
+/* Gaveta do menu: o aside ocupa a altura toda para a SideNav rolar */
+.repz-gaveta {
+  height: 100%;
+}
+
 /* ---- Login e Perfil (v2) ---- */
 .login {
   display: flex;
@@ -194,12 +199,12 @@ body,
   gap: var(--space-2);
 }
 
-/* Mockup, tela 2: no treino, o lime fica só na ação de concluir e no RIR escolhido */
-.rodape-acao .botao-primario:not(:disabled),
+/* REPZ: opção escolhida (RIR, esforço) no estado selecionado do Chip: flame-tint + glow-flame */
 .rir-botao[aria-pressed='true'] {
-  border-color: var(--surface-brand);
-  background: var(--surface-brand);
-  color: var(--text-on-brand);
+  border-color: var(--flame);
+  background: var(--flame-tint);
+  box-shadow: var(--glow-flame);
+  color: var(--ink);
 }
 
 /* ---- Cardio (V3) ---- */
@@ -470,7 +475,7 @@ body,
   grid-column: 1 / -1;
   text-align: left;
   font-weight: 400;
-  padding-left: calc(8px + var(--space-1));
+  padding-left: calc(var(--space-2) + var(--space-1));
 }
 
 .ponto {
@@ -527,7 +532,7 @@ body,
 }
 
 .dieta-horario {
-  padding: 2px var(--space-2);
+  padding: var(--space-0-5) var(--space-2);
   border-radius: var(--radius-control);
   background: var(--surface-subtle);
   font-size: var(--text-xs);

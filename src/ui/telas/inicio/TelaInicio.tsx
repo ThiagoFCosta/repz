@@ -34,7 +34,7 @@ import {
   promptInstalacao,
 } from '../../../app/instalacao';
 import { navegar } from '../../../app/roteador';
-import { Botao, Cartao, Pilula } from '../../componentes/basicos';
+import { Cartao, Pilula } from '../../componentes/basicos';
 import { decorrido } from '../treino/formatos';
 import { Button, Card } from '@ds';
 import { FolhaCheckin } from './FolhaCheckin';
@@ -68,19 +68,14 @@ function CartaoTreinoAberto() {
       {esquecido && !erroTreino.value && <p>Este treino está aberto há mais de 4 horas. Quer encerrar?</p>}
       <div className="pilha">
         {a && (
-          <Botao bloco variante={esquecido ? 'secundario' : 'primario'} onClick={() => navegar('treino')}>
+          <Button block variant={esquecido ? 'secondary' : 'primary'} onClick={() => navegar('treino')}>
             Continuar treino
-          </Botao>
+          </Button>
         )}
         {(esquecido || !a) && (
-          <Botao
-            bloco
-            variante={a ? 'primario' : 'perigo'}
-            disabled={ocupado}
-            onClick={() => void encerrar()}
-          >
+          <Button block variant={a ? 'primary' : 'danger'} disabled={ocupado} onClick={() => void encerrar()}>
             Encerrar treino
-          </Botao>
+          </Button>
         )}
       </div>
     </Cartao>
@@ -116,10 +111,10 @@ function CartaoProximoTreino() {
           {sessao.itens.length > 3 && ` e mais ${sessao.itens.length - 3}`}
         </p>
         <div className="treino-hoje-acoes">
-          <Button variant="white" size="lg" onClick={() => navegar('treino/sessao')}>
+          <Button variant="secondary" onClick={() => navegar('treino/sessao')}>
             Trocar sessão
           </Button>
-          <Button variant="primary" size="lg" iconRight="arrow-right" onClick={() => setCheckin(true)}>
+          <Button variant="outline" iconEnd="arrow-right" onClick={() => setCheckin(true)}>
             Iniciar treino
           </Button>
         </div>
@@ -197,9 +192,9 @@ function CartaoCardio() {
           </>
         )}
       </p>
-      <Botao bloco variante="secundario" onClick={() => navegar('treino/cardio')}>
+      <Button block variant="secondary" onClick={() => navegar('treino/cardio')}>
         Registrar cardio
-      </Botao>
+      </Button>
     </Cartao>
   );
 }
@@ -227,9 +222,9 @@ function LembreteBackup() {
           ? `Último backup há ${diasEntre(ultimo.slice(0, 10), hoje.value)} dias.`
           : 'Você ainda não fez backup dos seus treinos.'}
       </span>
-      <Botao variante="texto" disabled={ocupado} onClick={() => void fazer()}>
+      <Button variant="ghost" disabled={ocupado} onClick={() => void fazer()}>
         Fazer backup
-      </Botao>
+      </Button>
     </aside>
   );
 }
@@ -241,13 +236,13 @@ function LembreteInstalacao() {
     <aside className="lembrete-instalacao pequeno" aria-label="Lembrete de instalação">
       <span className="muted">Instale o app para usar offline e proteger seus dados.</span>
       {promptInstalacao.value ? (
-        <Botao variante="texto" onClick={() => void instalar()}>
+        <Button variant="ghost" onClick={() => void instalar()}>
           Instalar
-        </Botao>
+        </Button>
       ) : (
-        <Botao variante="texto" onClick={() => (boasVindasAberta.value = true)}>
+        <Button variant="ghost" onClick={() => (boasVindasAberta.value = true)}>
           Como instalar
-        </Botao>
+        </Button>
       )}
     </aside>
   );
@@ -262,9 +257,9 @@ export function TelaInicio() {
         {treinoAberto.value && <CartaoTreinoAberto />}
         <Cartao titulo="Comece pelo seu plano">
           <p>Importe o PDF do plano que a sua IA gerou. O app lê o anexo TREINO v1 e monta os treinos.</p>
-          <Botao bloco onClick={() => navegar('plano/importar')}>
+          <Button block onClick={() => navegar('plano/importar')}>
             Importar plano
-          </Botao>
+          </Button>
         </Cartao>
         <CartaoCardio />
         <LembreteBackup />
@@ -297,9 +292,9 @@ export function TelaInicio() {
             Você terminou as semanas do plano. Peça um plano novo à sua IA e importe aqui; o histórico
             continua.
           </p>
-          <Botao variante="secundario" bloco onClick={() => navegar('plano/importar')}>
+          <Button variant="secondary" block onClick={() => navegar('plano/importar')}>
             Importar novo plano
-          </Botao>
+          </Button>
         </Cartao>
       )}
       <LembreteBackup />

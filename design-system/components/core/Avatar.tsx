@@ -3,10 +3,10 @@ import { cx } from './cx';
 import './Avatar.css';
 
 const TONES: Array<[string, string]> = [
-  ['var(--forest-900)', 'var(--lime-400)'],
-  ['var(--lime-400)', 'var(--forest-900)'],
-  ['var(--forest-100)', 'var(--forest-900)'],
-  ['var(--gray-200)', 'var(--forest-900)'],
+  ['var(--surface-300)', 'var(--flame)'],
+  ['var(--flame)', 'var(--on-flame)'],
+  ['var(--surface-200)', 'var(--ink)'],
+  ['var(--flame-tint)', 'var(--flame-light)'],
 ];
 
 export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {
