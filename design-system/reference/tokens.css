@@ -1,0 +1,188 @@
+/* REPZ — generated from tokens.json */
+:root, [data-theme="dark"] {
+  --flame: #fc4b19; /* Laranja-assinatura do REPZ (o círculo laranja das referências). Ações primárias, estado ativo, destaque de dados, ícone de check. Como texto: ≥4.5:1 em bg e todas as surfaces. */
+  --flame-mid: #f97223; /* Laranja intermediário: meio do gradiente da marca, barras de progresso, ticks ativos. Texto ok em bg/surfaces (≥5.7:1). */
+  --flame-light: #f9932a; /* Laranja claro: início do gradiente (canto superior-esquerdo) e anel de foco. Texto ok em bg/surfaces (≥7:1). */
+  --on-flame: #0a0a0a; /* Texto e ícones sobre preenchimentos flame, flame-mid, flame-light e o gradiente da marca (5.8:1 no ponto mais escuro). Branco só para display ≥24px sobre flame puro (3.4:1) — nunca sobre o gradiente. */
+  --flame-tint: rgba(252, 75, 25, 0.14); /* Fundo de chip/dia selecionado e de linhas concluídas. Sempre com borda flame ou texto ink por cima. */
+  --flame-glow: rgba(252, 75, 25, 0.45); /* Cor do brilho radial atrás de números-herói (streak, treino concluído) e do glow do botão primário. Decorativo, nunca carrega informação. */
+  --bg: #050505; /* Fundo de página/tela (mobile e web). */
+  --surface-100: #0e0e0e; /* Cards, linhas de lista, sheet. Primeira elevação sobre bg. */
+  --surface-200: #171717; /* Chips, inputs, botões-ícone, segmentos não selecionados, sidebar web. */
+  --surface-300: #202020; /* Hover (web) e pressed (mobile) de surface-200; segmento selecionado. */
+  --overlay: rgba(0, 0, 0, 0.64); /* Scrim atrás de modais e bottom sheets. */
+  --ink: #ffffff; /* Texto principal e números em bg e qualquer surface (≥16:1). */
+  --ink-muted: #a3a3a3; /* Texto secundário: legendas de cards, '3 x 10 reps', metadados. ≥6.4:1 em bg e surfaces. */
+  --ink-subtle: #8c8c8c; /* Placeholder, unidades (kg, reps), rótulos de eixo. ≥4.8:1 em bg e surfaces — não clarear mais que isso. */
+  --border-subtle: #262626; /* Contorno decorativo de cards e divisórias; não é o único sinal de nada. */
+  --border-strong: #666666; /* Contorno de inputs e controles sem preenchimento: ≥3:1 em bg, surface-100 e surface-200. */
+  --focus: var(--flame-light); /* Anel de foco: 2px sólido + 2px de offset, em qualquer superfície (≥7:1). */
+  --success: #34d399; /* Treino/série concluídos, PR batido. Sempre com ícone check ou palavra. */
+  --warning: #fbbf24; /* Descanso acabando, carga acima do planejado. Sempre com ícone ou palavra. */
+  --danger: #ff4d6d; /* Erro, excluir, lesão/dor sinalizada. Rosado para não confundir com flame; sempre com ícone ou palavra. */
+  --info: #60a5fa; /* Dicas do agente de IA e avisos neutros. Sempre com ícone. */
+  --data-1: var(--flame); /* Série principal em gráficos (ex.: Peito no equilíbrio muscular). */
+  --data-2: #f5f5f5; /* Segunda série (ex.: Ombros). */
+  --data-3: #5c5c5c; /* Terceira série; preencher com hachura (listras) para não depender só da cor. */
+  --data-track: #2a2a2a; /* Trilho/ticks inativos de barras e medidores. */
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 24px rgba(0, 0, 0, 0.5); /* Cards e tab bar flutuante: brilho no topo + sombra escura. */
+  --glow-flame: 0 0 0 1px rgba(252, 75, 25, 0.9), 0 0 24px rgba(252, 75, 25, 0.35); /* Botão primário de contorno (Iniciar treino, Concluir) e chip selecionado. */
+  --glow-hero: 0 0 80px 8px rgba(252, 75, 25, 0.45); /* Atrás de StreakBadge e números-herói. Um por tela. */
+}
+:root {
+  --space-0-5: 2px; /* Gap entre ticks do medidor. */
+  --space-1: 4px; /* Ícone ↔ número, gaps internos mínimos. */
+  --space-2: 8px; /* Gap entre chips e entre linhas de série. */
+  --space-3: 12px; /* Padding de chip e de linha compacta; gap entre cards no mobile. */
+  --space-4: 16px; /* Padding de card; margem lateral da tela no mobile. */
+  --space-5: 20px; /* Padding de card grande (StatTile, card Hoje). */
+  --space-6: 24px; /* Entre seções no mobile; margem lateral no tablet; gap de grade no web. */
+  --space-8: 32px; /* Entre seções no web; margem lateral desktop. */
+  --space-10: 40px; /* Respiro acima de números-herói. */
+  --space-12: 48px; /* Separação de blocos grandes no web. */
+  --space-16: 64px; /* Topo de telas de conclusão/onboarding. */
+  --radius-sm: 10px; /* Miniaturas de exercício, checkbox. */
+  --radius-md: 16px; /* Linhas de lista, inputs, linhas de série. */
+  --radius-lg: 24px; /* Cards (rotina, StatTile, gráficos). */
+  --radius-xl: 32px; /* Card Hoje, bottom sheet, cápsula de streak (lados). */
+  --radius-full: 9999px; /* Botões, chips, segmentos, tab bar, botões-ícone. */
+  --control-sm: 36px; /* Chips e botões-ícone secundários (área de toque estendida a 44px). */
+  --control-md: 44px; /* Altura mínima de qualquer alvo de toque; botões-ícone. */
+  --control-lg: 56px; /* Botão primário, linha de série, input principal. */
+  --tabbar-height: 64px; /* Tab bar flutuante do mobile. */
+  --sidebar-width: 248px; /* Navegação lateral no web ≥1024px. */
+  --content-max: 1200px; /* Largura máxima do conteúdo no web. */
+  --bp-tablet: 768px; /* ≥768: 2 colunas de cards, margem space-6. */
+  --bp-desktop: 1024px; /* ≥1024: tab bar vira sidebar; layouts mestre-detalhe. */
+  --bp-wide: 1440px; /* ≥1440: painel lateral fixo (ex.: série ativa + histórico). */
+  --opacity-disabled: 0.4; /* Controles desabilitados. */
+  --opacity-faded: 0.25; /* Itens fora de foco no seletor-roda (Push/Chest esmaecidos). */
+  --font-display: "Archivo Expanded", "Archivo", system-ui, sans-serif;
+  --font-sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", monospace;
+  --text-display-xl: 700 72px/72px var(--font-display); /* Número-herói único por tela: streak, resumo de treino. Web: até 96px. */
+  --text-display-lg: 600 48px/52px var(--font-display); /* Valores de StatTile e cronômetro de treino. */
+  --text-display-md: 600 32px/36px var(--font-display); /* Métricas secundárias, número do seletor de carga. */
+  --text-headline: 600 26px/32px var(--font-display); /* Título de tela (um por tela). Web: 32px. */
+  --text-title: 500 20px/26px var(--font-sans); /* Título de card, nome de exercício no detalhe. */
+  --text-subtitle: 500 17px/22px var(--font-sans); /* Nome em linhas de lista, cabeçalho de seção. */
+  --text-body: 400 15px/22px var(--font-sans); /* Texto corrido. Web desktop: 16px/24px. */
+  --text-label: 500 14px/18px var(--font-sans); /* Botões, chips, abas. */
+  --text-caption: 400 12px/16px var(--font-sans); /* Metadados em ink-muted. */
+  --text-overline: 500 11px/14px var(--font-sans); /* Rótulos em CAIXA ALTA de medidores e segmentos. */
+  --text-data-lg: 500 20px/24px var(--font-mono); /* Carga/reps nos campos da série ativa. */
+  --text-data: 500 15px/20px var(--font-mono); /* Carga/reps em linhas de série, tabelas web. */
+  --text-data-sm: 500 12px/16px var(--font-mono); /* Timer de descanso, deltas (+6). */
+}
+.display-xl {
+  font-family: var(--font-display);
+  font-size: 72px;
+  line-height: 72px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.display-lg {
+  font-family: var(--font-display);
+  font-size: 48px;
+  line-height: 52px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.display-md {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 36px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.headline {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.title {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.subtitle {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.overline {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+.data-lg {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.data {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.data-sm {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+@font-face {
+  font-family: "Archivo Expanded";
+  src: url("../fonts/ArchivoExpanded-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("../fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../fonts/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}

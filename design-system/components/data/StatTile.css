@@ -1,0 +1,41 @@
+@layer components {
+  .rz-stat {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 160px;
+  }
+  .rz-stat__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+  .rz-stat__label {
+    font: 500 15px/20px var(--font-sans);
+  }
+  .rz-stat__foot {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-1);
+  }
+  .rz-stat__value {
+    font: var(--text-display-lg);
+    letter-spacing: var(--tracking-tight);
+    font-variant-numeric: tabular-nums;
+  }
+  .rz-stat__value--loading {
+    color: var(--ink-subtle);
+  }
+  .rz-stat__unit {
+    font: var(--text-caption);
+    color: var(--ink-subtle);
+    margin-bottom: var(--space-2);
+  }
+  .rz-stat__unit--end {
+    margin-left: auto;
+  }
+  .rz-stat .rz-delta {
+    margin-top: var(--space-1);
+  }
+}

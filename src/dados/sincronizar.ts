@@ -15,6 +15,11 @@ const STORE_DA_TABELA = Object.fromEntries(Object.entries(TABELA_DA_STORE).map((
   StoreSync
 >;
 const CURSOR = '_cursor';
+// Meta com o id do plano ativo → tabela com a coluna `ativo` (índice único parcial)
+const ATIVOS = [
+  ['planoAtivoId', 'planos_treino'],
+  ['planoAlimentarAtivoId', 'planos_alimentares'],
+] as const;
 
 export interface ResumoSync {
   enviados: number;
@@ -94,11 +99,12 @@ export async function enviarPendentes(
     }
   }
 
-  // Plano ativo: um por usuário, depois que os planos já estão no servidor
-  const ativo = marcas.find((m) => m.store === 'meta' && m.id === 'planoAtivoId');
-  if (ativo) {
-    const valor = (await db.meta.get('planoAtivoId'))?.valor as string | null | undefined;
-    await remoto.ativarPlano(valor ?? null, ativo.modificadoEm);
+  // Planos ativos (treino e alimentar): um por usuário, depois que os planos já estão no servidor
+  for (const [chave, tabela] of ATIVOS) {
+    const ativo = marcas.find((m) => m.store === 'meta' && m.id === chave);
+    if (!ativo) continue;
+    const valor = (await db.meta.get(chave))?.valor as string | null | undefined;
+    await remoto.ativarPlano(valor ?? null, ativo.modificadoEm, tabela);
     await confirmar(db, [ativo]);
     enviados++;
   }
@@ -121,9 +127,10 @@ async function aplicar(db: RepzDb, tabela: string, linhas: LinhaRemota[]): Promi
       if (marca) await db.sincronia.delete(marca.chave);
       mudou++;
       // plano ativo do servidor vale aqui, se a escolha local não estiver pendente
-      if (tabela === 'planos_treino' && l.ativo === true && !l.excluido_em) {
-        const m = await db.sincronia.get(chaveMarca('meta', 'planoAtivoId'));
-        if (!m?.pendente) await db.meta.put({ chave: 'planoAtivoId', valor: r.id });
+      const chaveAtivo = ATIVOS.find(([, t]) => t === tabela)?.[0];
+      if (chaveAtivo && l.ativo === true && !l.excluido_em) {
+        const m = await db.sincronia.get(chaveMarca('meta', chaveAtivo));
+        if (!m?.pendente) await db.meta.put({ chave: chaveAtivo, valor: r.id });
       }
     }
   });

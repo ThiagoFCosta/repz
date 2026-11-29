@@ -1,31 +1,31 @@
-/* Ponte v1 -> design system do Prisma (docs/v2/ARCHITECTURE.md, seção 6). Os nomes da v1 continuam valendo no
-   componentes.css, mas cada um aponta para um token semântico do Prisma: o tema claro/escuro vem dos tokens
-   (segue o sistema). Não declare cores, fontes, raios ou espaços literais aqui. */
+/* Ponte v1 -> design system REPZ (D57; antes apontava para o Prisma, docs/v2/ARCHITECTURE.md, seção 6). Os nomes
+   da v1 continuam valendo no componentes.css, mas cada um aponta para um token do REPZ (design-system/tokens,
+   fonte: DESIGN.md). Não declare cores, fontes, raios ou espaços literais aqui.
+   --bg e --surface-* já são do REPZ e não são redefinidos (o antigo --info virou --destaque: o REPZ usa --info). */
 :root {
-  --bg: var(--bg-page);
-  --surface: var(--surface-card);
-  --border: var(--border-default);
+  --surface: var(--surface-100);
+  --border: var(--border-subtle);
   --border-forte: var(--border-strong);
-  --text: var(--text-primary);
-  --muted: var(--text-secondary);
-  --muted-2: var(--text-secondary);
-  /* realces: lime em superfície, texto de sucesso em texto */
-  --primary: var(--surface-brand);
-  --primary-texto: var(--text-success-strong);
-  /* ação principal: forest com texto claro (como no Prisma) */
-  --primary-fundo: var(--surface-inverse);
-  --primary-sobre: var(--text-on-inverse);
-  /* foco e links: nunca azul nem roxo (BRIEFING-v2, seção 12) */
-  --info: var(--text-link);
-  --ss: var(--text-accent);
-  --warn: var(--text-warning);
-  --down: var(--text-owe);
-  --error: var(--text-danger-strong);
+  --text: var(--ink);
+  --muted: var(--ink-muted);
+  --muted-2: var(--ink-subtle);
+  /* realces: flame em superfície e em texto */
+  --primary: var(--flame);
+  --primary-texto: var(--flame-light);
+  /* ação principal: gradiente da marca com texto on-flame */
+  --primary-fundo: var(--flame);
+  --primary-sobre: var(--on-flame);
+  /* foco, seleção e links: laranja claro (o --info azul do REPZ é só para dicas do agente) */
+  --destaque: var(--flame-light);
+  --ss: var(--flame-light);
+  --warn: var(--warning);
+  --down: var(--warning);
+  --error: var(--danger);
 
-  --fonte: var(--font-body);
-  --raio: var(--radius-card);
-  --raio-pequeno: var(--radius-control);
-  --toque: var(--control-h-lg); /* alvo mínimo ≥ 44 px */
+  --fonte: var(--font-sans);
+  --raio: var(--radius-lg);
+  --raio-pequeno: var(--radius-md);
+  --toque: var(--control-md); /* alvo mínimo ≥ 44 px */
   --espaco: var(--space-4);
-  --altura-abas: calc(var(--touch-target) + var(--space-5));
+  --altura-abas: calc(var(--tabbar-height) + var(--space-4));
 }

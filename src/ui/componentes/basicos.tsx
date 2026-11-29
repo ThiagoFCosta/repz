@@ -1,26 +1,14 @@
 import { Link } from 'react-router';
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { Badge, Card, cx, type BadgeTone } from '@ds';
 
-type Variante = 'primario' | 'secundario' | 'texto' | 'perigo';
+// Adaptadores de domínio sobre a biblioteca (design-system/, D57). O antigo `Botao` saiu: use `Button` de '@ds'.
+// `Cartao`, `Pilula` e `Etiqueta` ficam só como vocabulário das telas da v1: por baixo são `Card` e `Badge`.
 
-export function Botao({
-  variante = 'primario',
-  bloco = false,
-  className: classe = '',
-  ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variante?: Variante; bloco?: boolean }) {
-  return (
-    <button
-      type="button"
-      className={`botao botao-${variante}${bloco ? ' botao-bloco' : ''} ${classe}`}
-      {...props}
-    />
-  );
-}
-
+/** Card da v1: `Card` do @ds + a classe `cartao` (espaçamento entre cards das telas antigas) e título h2. */
 export function Cartao({
   children,
-  className: classe = '',
+  className,
   titulo,
 }: {
   children: ReactNode;
@@ -28,12 +16,18 @@ export function Cartao({
   titulo?: string;
 }) {
   return (
-    <section className={`cartao ${classe}`}>
+    <Card className={cx('cartao', className)}>
       {titulo && <h2 className="cartao-titulo">{titulo}</h2>}
       {children}
-    </section>
+    </Card>
   );
 }
+
+const TOM_PILULA: Record<'neutro' | 'aviso' | 'ok', BadgeTone> = {
+  neutro: 'neutral',
+  aviso: 'warning',
+  ok: 'success',
+};
 
 export function Pilula({
   children,
@@ -42,8 +36,16 @@ export function Pilula({
   children: ReactNode;
   tom?: 'neutro' | 'aviso' | 'ok';
 }) {
-  return <span className={`pilula pilula-${tom}`}>{children}</span>;
+  return <Badge tone={TOM_PILULA[tom]}>{children}</Badge>;
 }
+
+// ss = bi-set (destaque flame suave), variante = contorno, novo = flame, historico = neutro
+const TOM_ETIQUETA: Record<'ss' | 'variante' | 'novo' | 'historico', BadgeTone> = {
+  ss: 'tint',
+  variante: 'outline',
+  novo: 'brand',
+  historico: 'neutral',
+};
 
 export function Etiqueta({
   children,
@@ -52,7 +54,11 @@ export function Etiqueta({
   children: ReactNode;
   tipo: 'ss' | 'variante' | 'novo' | 'historico';
 }) {
-  return <span className={`etiqueta etiqueta-${tipo}`}>{children}</span>;
+  return (
+    <Badge tone={TOM_ETIQUETA[tipo]} size="sm">
+      {children}
+    </Badge>
+  );
 }
 
 export type EstadoItem = 'ok' | 'aviso' | 'erro' | 'pendente';

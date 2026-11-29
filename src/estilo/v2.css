@@ -16,6 +16,11 @@ body,
   visibility: visible;
 }
 
+/* Gaveta do menu: o aside ocupa a altura toda para a SideNav rolar */
+.repz-gaveta {
+  height: 100%;
+}
+
 /* ---- Login e Perfil (v2) ---- */
 .login {
   display: flex;
@@ -194,12 +199,12 @@ body,
   gap: var(--space-2);
 }
 
-/* Mockup, tela 2: no treino, o lime fica só na ação de concluir e no RIR escolhido */
-.rodape-acao .botao-primario:not(:disabled),
+/* REPZ: opção escolhida (RIR, esforço) no estado selecionado do Chip: flame-tint + glow-flame */
 .rir-botao[aria-pressed='true'] {
-  border-color: var(--surface-brand);
-  background: var(--surface-brand);
-  color: var(--text-on-brand);
+  border-color: var(--flame);
+  background: var(--flame-tint);
+  box-shadow: var(--glow-flame);
+  color: var(--ink);
 }
 
 /* ---- Cardio (V3) ---- */
@@ -419,4 +424,211 @@ body,
   margin-left: var(--space-2);
   border-radius: var(--radius-pill);
   background: var(--text-primary);
+}
+
+/* ---- Dieta (V6) ---- */
+.dieta .pr-card {
+  margin-bottom: var(--space-4);
+}
+
+.dieta-dias {
+  margin-bottom: var(--space-2);
+}
+
+.dieta-motivo {
+  margin: 0 0 var(--space-3);
+}
+
+.dieta-resumo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.dieta-macros {
+  display: grid;
+  flex: 1;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.dieta-macros > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+}
+
+.dieta-macros dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.dieta-macros dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+}
+
+.dieta-macros dd.muted {
+  grid-column: 1 / -1;
+  text-align: left;
+  font-weight: 400;
+  padding-left: calc(var(--space-2) + var(--space-1));
+}
+
+.ponto {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.dieta-origem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: var(--space-3) 0 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.dieta-notas ul,
+.dieta-notas-revisao ul {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.dieta-refeicoes,
+.dieta-itens,
+.dieta-opcoes,
+.dieta-busca,
+.dieta-planos,
+.dieta-revisao-refeicao ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dieta-refeicao + .dieta-refeicao {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.dieta-refeicao-topo {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: var(--space-2) 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dieta-horario {
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--surface-subtle);
+  font-size: var(--text-xs);
+}
+
+.dieta-itens {
+  padding: 0 0 var(--space-2) var(--space-6);
+}
+
+.dieta-item {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: var(--space-1) 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.dieta-item > span:last-child {
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.dieta-original {
+  margin: var(--space-2) 0;
+}
+
+.dieta-opcoes li,
+.dieta-planos li,
+.dieta-revisao-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.dieta-opcao-num {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.dieta-aviso {
+  margin-top: var(--space-3);
+}
+
+.dieta-revisao-refeicao h3 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.dieta-revisao-item {
+  flex-wrap: wrap;
+}
+
+.dieta-revisao-acoes {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.dieta-gramas {
+  display: flex;
+  flex-direction: column;
+  width: 7rem;
+}
+
+.dieta-vinculo-dia {
+  margin-bottom: var(--space-2);
+}
+
+.dieta-busca {
+  max-height: 50vh;
+  overflow-y: auto;
+  margin-top: var(--space-2);
+}
+
+.dieta-nao-come {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.dieta summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  cursor: pointer;
 }

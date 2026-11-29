@@ -12,6 +12,8 @@ export const ORDEM_ENVIO = [
   'medicoes_peso',
   'medicoes_bio',
   'medicoes_fita',
+  'alimentos_alias',
+  'planos_alimentares',
   'preferencias',
 ] as const;
 export type TabelaRemota = (typeof ORDEM_ENVIO)[number];

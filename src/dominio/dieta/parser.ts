@@ -130,8 +130,16 @@ export function parseNutriDiet(linhas: readonly { texto: string }[]): ResultadoN
       ultimoItem = null;
       continue;
     }
-    if (dia) dia.notas.push(t);
-    else avisos.push(`Linha ignorada: "${t}"`);
+    if (!dia) {
+      avisos.push(`Linha ignorada: "${t}"`);
+      continue;
+    }
+    // Nota longa quebrada pelo PDF: a linha que começa em minúscula ou número, depois de uma nota sem ponto final,
+    // é continuação dela
+    const anterior = dia.notas.length ? dia.notas[dia.notas.length - 1]! : null;
+    if (anterior != null && !/[.!?]$/.test(anterior) && /^[a-zà-ü0-9]/.test(t))
+      dia.notas[dia.notas.length - 1] = `${anterior} ${t}`;
+    else dia.notas.push(t);
   }
   return { cabecalho: cab, dias, avisos };
 }

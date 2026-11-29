@@ -1,5 +1,5 @@
-// Copiado de components/core/iconPaths.js do export (mesmo conteúdo, tipado).
-// Copied verbatim from lucide-static@0.460.0 (ISC). Generated — do not hand-edit.
+// Ícones Lucide (ISC), copiados de lucide-static@0.460.0 — o conjunto de extensão do REPZ ("para ícones novos,
+// use Lucide com traço 1.75", guidelines/fundamentos.md). Os 27 glifos próprios do REPZ ficam em repzIcons.ts e têm precedência.
 export const ICON_PATHS = {
   "activity": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\" />",
   "arrow-down": "<path d=\"M12 5v14\" /> <path d=\"m19 12-7 7-7-7\" />",

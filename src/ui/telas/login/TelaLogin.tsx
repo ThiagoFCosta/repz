@@ -1,7 +1,7 @@
 // Login (D37): e-mail e senha; o cadastro é fechado (o Thiago convida pelo painel do Supabase).
 
 import { useState, type FormEvent } from 'react';
-import { Button, Card, Input, Logo } from '@ds';
+import { Button, Card, TextField, Logo } from '@ds';
 import { avisoDoLink, entrar, esqueciSenha } from '../../../app/sessao';
 
 export function TelaLogin() {
@@ -36,26 +36,26 @@ export function TelaLogin() {
 
   return (
     <main className="login">
-      <Logo size={40} />
+      <Logo size={28} />
       <h1>Entrar</h1>
       <p className="muted">Seus treinos ficam salvos no celular e na sua conta.</p>
       <Card>
         <form className="pilha" onSubmit={(e) => void enviar(e)}>
-          <Input
+          <TextField
             label="E-mail"
             type="email"
             autoComplete="username"
             inputMode="email"
             value={email}
-            onChange={(e) => setEmail(e.currentTarget.value)}
+            onChange={setEmail}
             required
           />
-          <Input
+          <TextField
             label="Senha"
             type="password"
             autoComplete="current-password"
             value={senha}
-            onChange={(e) => setSenha(e.currentTarget.value)}
+            onChange={setSenha}
             required
           />
           {erro && (
@@ -64,7 +64,7 @@ export function TelaLogin() {
             </p>
           )}
           {aviso && <p role="status">{aviso}</p>}
-          <Button type="submit" block size="lg" loading={ocupado} disabled={ocupado}>
+          <Button type="submit" block loading={ocupado} disabled={ocupado}>
             Entrar
           </Button>
           <Button type="button" variant="ghost" block onClick={() => void recuperar()}>

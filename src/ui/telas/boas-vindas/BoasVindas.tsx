@@ -8,7 +8,8 @@ import {
   instalar,
   promptInstalacao,
 } from '../../../app/instalacao';
-import { Botao, Cartao } from '../../componentes/basicos';
+import { Cartao } from '../../componentes/basicos';
+import { Button } from '@ds';
 
 function Android() {
   return (
@@ -60,9 +61,9 @@ export function BoasVindas() {
       </p>
 
       {promptInstalacao.value && (
-        <Botao bloco onClick={() => void instalar()}>
+        <Button block onClick={() => void instalar()}>
           Instalar app
-        </Botao>
+        </Button>
       )}
 
       <div className="pilha">
@@ -70,9 +71,9 @@ export function BoasVindas() {
       </div>
 
       <div className="rodape-acao">
-        <Botao bloco variante="secundario" onClick={dispensarBoasVindas}>
+        <Button block variant="secondary" onClick={dispensarBoasVindas}>
           {reaberta ? 'Voltar' : 'Continuar no navegador'}
-        </Botao>
+        </Button>
       </div>
     </main>
   );

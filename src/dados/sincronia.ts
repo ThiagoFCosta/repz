@@ -18,8 +18,10 @@ export const STORES_SINCRONIZADAS = new Set([
   'pesos',
   'bio',
   'fita',
+  'planosAlimentares',
+  'aliasesAlimento',
 ]);
-export const META_SINCRONIZADA = new Set(['preferencias', 'planoAtivoId']);
+export const META_SINCRONIZADA = new Set(['preferencias', 'planoAtivoId', 'planoAlimentarAtivoId']);
 
 export interface MarcaSincronia {
   chave: string; // `${store}|${id}`

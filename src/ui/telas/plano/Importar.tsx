@@ -4,7 +4,8 @@ import { useRef, useState, type ChangeEvent } from 'react';
 import type { ResultadoParse } from '../../../dominio/formato/parser';
 import { importacao, importarPdf, importarTexto, limparImportacao } from '../../../app/importacao';
 import { navegar } from '../../../app/roteador';
-import { Botao, Cabecalho, Cartao, ItemChecklist } from '../../componentes/basicos';
+import { Cabecalho, Cartao, ItemChecklist } from '../../componentes/basicos';
+import { Button } from '@ds';
 import { CartaoRestaurar } from './Dados';
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
@@ -100,12 +101,12 @@ export function TelaImportar({ voltar }: { voltar?: string }) {
       </p>
 
       <div className="acoes-lado">
-        <Botao onClick={() => entrada.current?.click()} disabled={imp?.etapa === 'lendo'}>
+        <Button onClick={() => entrada.current?.click()} disabled={imp?.etapa === 'lendo'}>
           Selecionar PDF
-        </Botao>
-        <Botao variante="secundario" onClick={() => (setColando(!colando), limparImportacao())}>
+        </Button>
+        <Button variant="secondary" onClick={() => (setColando(!colando), limparImportacao())}>
           Colar texto
-        </Botao>
+        </Button>
       </div>
       <input
         ref={entrada}
@@ -130,9 +131,9 @@ export function TelaImportar({ voltar }: { voltar?: string }) {
             value={texto}
             onChange={(e) => setTexto(e.currentTarget.value)}
           />
-          <Botao bloco disabled={!texto.trim()} onClick={() => importarTexto(texto)}>
+          <Button block disabled={!texto.trim()} onClick={() => importarTexto(texto)}>
             Ler texto
-          </Botao>
+          </Button>
         </Cartao>
       )}
 
@@ -159,9 +160,9 @@ export function TelaImportar({ voltar }: { voltar?: string }) {
 
       {r?.plano && (
         <div className="rodape-acao">
-          <Botao bloco onClick={() => navegar('plano/revisar')}>
+          <Button block onClick={() => navegar('plano/revisar')}>
             Revisar plano
-          </Botao>
+          </Button>
         </div>
       )}
     </section>

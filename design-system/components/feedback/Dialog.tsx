@@ -45,7 +45,7 @@ export function Dialog({ open, onClose, title, description, children, footer, wi
             {title ? <h2 className="pr-dlg__title">{title}</h2> : null}
             {description ? <p className="pr-dlg__desc">{description}</p> : null}
           </div>
-          {onClose ? <IconButton icon="x" label={closeLabel} variant="soft" shape="circle" size="sm" onClick={onClose} /> : null}
+          {onClose ? <IconButton icon="x" label={closeLabel} size="sm" onClick={onClose} /> : null}
         </div>
         {children}
         {footer ? <div className="pr-dlg__foot">{footer}</div> : null}

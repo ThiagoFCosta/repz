@@ -130,10 +130,10 @@ export class MemoriaRemoto implements Remoto {
       .map((l) => structuredClone(l));
   }
 
-  async ativarPlano(id: string | null, em: string): Promise<void> {
+  async ativarPlano(id: string | null, em: string, tabela = 'planos_treino'): Promise<void> {
     this.rede();
     this.carregarSeNavegador();
-    for (const l of Object.values(this.tabela('planos_treino'))) {
+    for (const l of Object.values(this.tabela(tabela))) {
       const deve = l.id === id;
       if (Boolean(l.ativo) !== deve)
         Object.assign(l, { ativo: deve, atualizado_em: em, servidor_em: this.agora() });

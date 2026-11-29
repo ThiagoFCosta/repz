@@ -1,0 +1,33 @@
+// Glifos próprios do REPZ (porte fiel do PATHS de components/bundle.js do export): grade 24px, traço 1.75,
+// pontas arredondadas. Desenhados no estilo das referências; um caminho `d` por ícone.
+export const REPZ_ICON_PATHS = {
+  'chevron-left': 'M15 18l-6-6 6-6',
+  'chevron-right': 'M9 18l6-6-6-6',
+  'arrow-up-right': 'M7 17L17 7M8 7h9v9',
+  'arrow-right': 'M5 12h14M13 6l6 6-6 6',
+  'arrow-up': 'M12 19V5M6 11l6-6 6 6',
+  'arrow-down': 'M12 5v14M6 13l6 6 6-6',
+  'chevrons-up': 'M7 13l5-5 5 5M7 18l5-5 5 5',
+  plus: 'M12 5v14M5 12h14',
+  minus: 'M5 12h14',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  x: 'M6 6l12 12M18 6L6 18',
+  sliders: 'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4',
+  grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  progress: 'M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5',
+  sparkles: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z',
+  info: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 11v5M12 8h.01',
+  alert: 'M12 4l9 16H3zM12 10v4M12 17h.01',
+  star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
+  share: 'M4 12v7h16v-7M12 3v12M7 8l5-5 5 5',
+  dumbbell: 'M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  chart: 'M5 20V10M12 20V4M19 20v-7',
+  food: 'M7 3v8a2 2 0 0 0 2 2v8M11 3v8M17 3c-2 0-3 2-3 5s1 4 3 4v9',
+  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
+  timer: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2 2M9 2h6',
+  heart: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
+} as const satisfies Record<string, string>;
+
+export type RepzIconName = keyof typeof REPZ_ICON_PATHS;

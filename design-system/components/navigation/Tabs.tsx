@@ -9,8 +9,8 @@ export interface TabsProps {
   value?: string;
   defaultValue?: string;
   onChange?: (value: string) => void;
-  /** underline (indicador lime de 2px), segmented (trilho cinza), pill */
-  variant?: 'underline' | 'segmented' | 'pill';
+  /** underline (indicador flame de 2px) ou pill. Seleção única de período/visão: use SegmentedControl (REPZ). */
+  variant?: 'underline' | 'pill';
   block?: boolean;
   className?: string;
   style?: CSSProperties;

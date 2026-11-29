@@ -9,6 +9,7 @@ import { RepzDb } from '../dados/db';
 import { listarCardio } from '../dados/repos/cardio';
 import { listarCheckins } from '../dados/repos/checkins';
 import { listarBio, listarFita, listarPesos } from '../dados/repos/corpo';
+import { lerPlanoAlimentarAtivo, listarPlanosAlimentares } from '../dados/repos/dieta';
 import { lerConfigs, type MapaConfig } from '../dados/repos/config';
 import { gravarMeta, lerMeta, lerPreferencias } from '../dados/repos/meta';
 import { listarPlanos, planoAtivo as lerPlanoAtivo } from '../dados/repos/planos';
@@ -22,6 +23,7 @@ import {
   type PesoLocal,
   type Persistencia,
   type Plano,
+  type PlanoAlimentarLocal,
   type Preferencias,
   type Treino,
 } from '../dados/tipos';
@@ -50,6 +52,10 @@ export const bios = signal<BioLocal[]>([]);
 export const fitas = signal<FitaLocal[]>([]);
 // Check-ins de prontidão, do mais recente ao mais antigo (V3)
 export const checkins = signal<CheckinLocal[]>([]);
+// Dieta (V6): plano vigente, os anteriores e a sessão de treino feita (ou aberta) hoje, que escolhe o tipo de dia
+export const planoAlimentarAtivo = signal<PlanoAlimentarLocal | null>(null);
+export const planosAlimentares = signal<PlanoAlimentarLocal[]>([]);
+export const sessaoTreinadaHoje = signal<string | null>(null);
 // Treinos concluídos (lembrete de backup no Início, 9.9)
 export const totalTreinos = signal(0);
 // sessaoId do último treino concluído do plano ativo (rotação, 6.3)
@@ -95,6 +101,14 @@ export async function recarregar(): Promise<void> {
     listarBio(db),
     listarFita(db),
   ]);
+  [planoAlimentarAtivo.value, planosAlimentares.value] = await Promise.all([
+    lerPlanoAlimentarAtivo(db),
+    listarPlanosAlimentares(db),
+  ]);
+  const deHoje = await db.treinos.where('data').equals(hoje.value).toArray();
+  sessaoTreinadaHoje.value =
+    deHoje.sort((a, b) => b.inicio.localeCompare(a.inicio)).find((t) => t.status !== 'descartado')
+      ?.sessaoNome ?? null;
   const daSemana = await db.treinos
     .where('data')
     .aboveOrEqual(inicioDaSemana(hoje.value))

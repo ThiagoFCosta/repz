@@ -4,7 +4,7 @@ import './Kbd.css';
 
 export type KbdProps = HTMLAttributes<HTMLElement>;
 
-/** Tecla de atalho (Space Grotesk). */
+/** Tecla de atalho (Geist Mono). */
 export function Kbd({ children, className, ...rest }: KbdProps) {
   return <kbd className={cx('pr-kbd', className)} {...rest}>{children}</kbd>;
 }

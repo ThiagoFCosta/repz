@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Referência visual do export do REPZ (não é componente do app). Abre sozinho: tokens, CSS e JS do bundle
+     original e React 18 UMD locais (design-system/reference/). Componentes de verdade: design-system/components. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+
+<meta charset="utf-8">
+<title>REPZ</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); overflow: hidden; }
+  .cover { position: relative; width: 960px; height: 288px; overflow: hidden; }
+  .art { position: absolute; top: 0; left: 480px; width: 480px; height: 288px; }
+  .art svg { display: block; }
+  .flame { fill: var(--flame); }
+  .light { fill: var(--flame-light); }
+  .mid { fill: var(--flame-mid); }
+  .slab { fill: var(--surface-200); }
+  .ink { fill: var(--ink); }
+  .track { fill: var(--data-track); }
+  .xl { rx: var(--radius-xl); }
+  .words { position: absolute; left: var(--space-8); bottom: var(--space-8); max-width: 440px; }
+  .name { margin: 0; font-family: var(--font-display); font-size: 120px; line-height: .92; font-weight: 700; letter-spacing: -.02em; color: var(--ink); }
+  .tag { margin: var(--space-3) 0 0 6px; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      flame capsule 144×320 bled off top and bottom (identity, largest) · surface-200 slab 296×208 bled off top-right (radius-xl) · ink disc + flame disc r56, overlapping like the brand's two-circle mark · flame-light pill 64×24 once (gradient start)
+  arrangement one tall capsule with a dark slab behind its right shoulder; the two discs sit on the slab's lower edge; space-4/space-6 gutters
+  pattern     pills from the TickMeter ("Volume" ticks, the product's signature): 14 pills 4×32 at a space-3 pitch inside the slab, first 9 in flame-mid, rest data-track — radius-full ends
+  scales      sides in space-2 multiples; pitch space-3; gutters space-4/space-6; corners radius-xl, pills/discs radius-full (half the short side)
+-->
+<rect class="slab xl" x="200" y="-24" width="296" height="208" rx="32"/>
+<rect class="flame" x="32" y="-16" width="144" height="320" rx="72"/>
+<g>
+<rect class="mid" x="232" y="32" width="4" height="32" rx="2"/>
+<rect class="mid" x="244" y="32" width="4" height="32" rx="2"/>
+<rect class="mid" x="256" y="32" width="4" height="32" rx="2"/>
+<rect class="mid" x="268" y="32" width="4" height="32" rx="2"/>
+<rect class="mid" x="280" y="32" width="4" height="32" rx="2"/>
+<rect class="mid" x="292" y="32" width="4" height="32" rx="2"/>
+<rect class="mid" x="304" y="32" width="4" height="32" rx="2"/>
+<rect class="mid" x="316" y="32" width="4" height="32" rx="2"/>
+<rect class="mid" x="328" y="32" width="4" height="32" rx="2"/>
+<rect class="track" x="340" y="32" width="4" height="32" rx="2"/>
+<rect class="track" x="352" y="32" width="4" height="32" rx="2"/>
+<rect class="track" x="364" y="32" width="4" height="32" rx="2"/>
+<rect class="track" x="376" y="32" width="4" height="32" rx="2"/>
+<rect class="track" x="388" y="32" width="4" height="32" rx="2"/>
+</g>
+<circle class="ink" cx="288" cy="216" r="56"/>
+<circle class="flame" cx="360" cy="216" r="56"/>
+<rect class="light" x="424" y="240" width="64" height="24" rx="12"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">REPZ</h1>
+<p class="tag">Cada repetição conta. Treino com estrutura, do celular ao web.</p>
+</div>
+</div>
+</body>
+</html>

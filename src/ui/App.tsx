@@ -1,7 +1,7 @@
 import { carregado, erroFatal } from '../app/estado';
 import { useSinais } from '../app/sinal';
 import { rota, type Aba } from '../app/roteador';
-import type { ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { mostrarBoasVindas } from '../app/instalacao';
 import { Cartao } from './componentes/basicos';
 import { AppShell } from './layout/AppShell';
@@ -18,7 +18,21 @@ import { TelaCorpo } from './telas/corpo/TelaCorpo';
 import { definindoSenha, usuarioAtual } from '../app/sessao';
 import { TelaDefinirSenha } from './telas/login/TelaDefinirSenha';
 
+// Dieta sob demanda (D45): traz a base de alimentos (TACO) e o leitor de PDF só quando a tela abre
+const TelaDieta = lazy(() => import('./telas/dieta/TelaDieta'));
+const Dieta = () => (
+  <Suspense fallback={<p className="muted">Carregando…</p>}>
+    <TelaDieta />
+  </Suspense>
+);
+
+// Vitrine do design system (/design-system): só no build de desenvolvimento, sem login (docs/v2/ARCHITECTURE.md, seção 6)
+const TelaDesignSystem = import.meta.env.DEV
+  ? lazy(() => import('./telas/design-system/TelaDesignSystem'))
+  : null;
+
 const TELAS: Partial<Record<Aba, () => ReactNode>> = {
+  dieta: Dieta,
   inicio: TelaInicio,
   treino: AbaTreino,
   historico: TelaHistorico,
@@ -31,6 +45,12 @@ const TELAS: Partial<Record<Aba, () => ReactNode>> = {
 export function App() {
   // Qualquer sinal alterado redesenha a árvore (D34)
   useSinais();
+  if (TelaDesignSystem && location.pathname.startsWith('/design-system'))
+    return (
+      <Suspense fallback={null}>
+        <TelaDesignSystem />
+      </Suspense>
+    );
   if (erroFatal.value)
     return (
       <main className="shell-conteudo">

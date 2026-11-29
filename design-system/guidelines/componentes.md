@@ -1,14 +1,55 @@
 # Componentes — guia de uso
 
-Consolidação dos `*.prompt.md` do export do Claude Design (um por componente), texto original preservado.
-Diferenças no projeto: componentes agora são `.tsx` tipados em `design-system/components/<grupo>/` e importados de `@ds`;
-ícones/bandeiras/orbe/logo vêm de `design-system/assets/` (não mais data URIs); props marcadas como **adição do projeto**
-nos arquivos `.tsx` (ex.: `loading`, `invalid`, `disabled`, `error`) não existiam no export. Exemplos com `var(--lime-600)`
-continuam válidos, mas prefira os tokens semânticos (`--icon-brand`, `--chart-1`…) que respondem ao tema escuro.
+Um bloco por componente exportado em `design-system/index.ts` (`@ds`). **REPZ** = porte do export do Claude Design (texto do
+`components/<Nome>/README.md` original + acréscimos marcados "Repz:"). **Herdado** = componente do sistema anterior (Prisma) que
+não tinha equivalente no REPZ: API mantida, visual trocado pelos tokens do REPZ. Guia antigo completo: `docs/legado/prisma-componentes.md`.
+Todos os estados de cada um: rota `/design-system`.
 
 ## core
 
-### Avatar
+### Icon · REPZ
+
+Ícones de linha do REPZ (24px, traço 1.75, `currentColor`).
+
+- Props: `name` (ver `Repz.Icon.names`), `size` (padrão 20), `strokeWidth`, `label` (se o ícone carrega sentido sozinho; vira `aria-label`).
+- A cor vem do pai: use `ink`, `ink-muted` ou `flame` no contêiner.
+- Não use ícone como decoração de texto corrido nem emoji no lugar de ícone.
+
+- Repz: além dos 27 glifos acima, a extensão Lucide (`ICON_PATHS`, mesmo traço 1.75) cobre o resto (`house`, `history`, `book-open`…). O REPZ tem precedência quando o nome existe nos dois. Prop `label` = rótulo acessível.
+
+### Button · REPZ
+
+Botão de ação em pílula, `control-lg` de altura.
+
+- `variant`: `primary` (gradiente da marca, texto `on-flame`) — no máximo um por tela, para a ação principal; `outline` (fundo `bg` + `glow-flame`, como "Iniciar treino"/"Concluir" das referências) — ação principal em rodapés escuros; `secondary` (`surface-200`); `ghost` (texto `ink-muted`); `danger` (texto `danger` sobre `surface-200`).
+- Props: `size` (`sm` = 44px), `block` (largura total, use no rodapé mobile), `iconStart`/`iconEnd`, `disabled`, `loading`, `onClick`.
+- Rótulo começa com verbo, caixa de frase, até 3 palavras. Seta `arrow-right` só para avançar em fluxos.
+- Não coloque dois `primary` lado a lado; o segundo vira `secondary` ou `ghost`.
+
+- Repz: `loading` mostra o indicador giratório, marca `aria-busy` e bloqueia o clique (o bundle original só marcava `aria-busy`). Sobre o card Hoje (gradiente), a ação principal é `outline`, nunca `primary`.
+
+### IconButton · REPZ
+
+Botão só de ícone, circular, `control-md` (ou `sm` = 36px com área de toque estendida a 44px).
+
+- Props: `icon`, `label` (obrigatório — vira `aria-label` e tooltip), `size`, `tone` (`flame` para enviar/confirmar; `ghost` dentro de linhas de lista), `onClick`.
+- Usos: voltar (`chevron-left`), filtros (`sliders`), abrir detalhe (`arrow-up-right`), enviar prompt (`arrow-up`, `tone: 'flame'`).
+
+- Repz: `dot` mostra um ponto flame de notificação. Aceita os atributos de `<button>` (`disabled`, `type`…).
+
+### Chip · REPZ
+
+Pílula selecionável para filtros e escolhas múltiplas (dias de treino, tags do pedido à IA).
+
+- Props: `selected`/`defaultSelected`, `onChange(bool)`, `size` (`lg` = 44px para seleção de dias), `icon`, `toggle={false}` para chip só de ação.
+- Selecionado: `flame-tint` + `glow-flame` e `aria-pressed="true"`.
+- Para escolha única entre 2–4 opções use `SegmentedControl`; para listas longas (splits Push/Pull/Legs) use um seletor em lista.
+
+### Logo · arquivos do REPZ
+
+Marca REPZ a partir dos arquivos de `assets/logos` (nunca redesenhe). `variant`: `wordmark` (padrão) | `monogram`; `tone`: `white` (fundo escuro, padrão) | `black` (sobre laranja) | `flame` (só sobre `bg`, grande); `size` = altura em px (wordmark com mínimo de 16px ≈ 64px de largura). Usos e área de respiro: `assets/logos/README.md`.
+
+### Avatar · herdado
 
 Circular user avatar with photo or brand-toned initials fallback.
 
@@ -17,9 +58,9 @@ Circular user avatar with photo or brand-toned initials fallback.
 <Avatar name="Júlia Mendes" src={url} ring status="online" />
 ```
 
-- Initials cycle through forest/lime/mint/gray tones by name.
+- Initials cycle through ink/flame/mint/gray tones by name.
 
-### Badge
+### Badge · herdado
 
 Status label — transaction status (Concluído/Pendente), plan tags (Premium), card state (Ativo), percentage pills.
 
@@ -29,61 +70,10 @@ Status label — transaction status (Concluído/Pendente), plan tags (Premium), 
 <Badge tone="inverse" size="sm">Ativo</Badge>
 ```
 
-- Soft tints only (lime-50 / red-50) with AA text (lime-700 / red-600) — never saturated fills except `brand`/`inverse`.
+- Soft tints only (flame-50 / red-50) with AA text (flame-700 / red-600) — never saturated fills except `brand`/`inverse`.
 - Radius 6px; `shape="pill"` for deltas.
 
-### Button
-
-Primary action control — forest pill for main actions, lime for brand/AI/confirm, white/secondary for neutral.
-
-```jsx
-<Button variant="primary" iconRight="arrow-up-right">Enviar</Button>
-<Button variant="white" iconRight="arrow-down" iconRightColor="var(--lime-600)">Depositar</Button>
-<Button variant="brand" shape="rounded" block raised size="lg">Converter</Button>
-```
-
-- `primary` forest #062F28 / white text — default CTA. `brand` lime #9FE870 / forest text — AI, "Get Plus", confirm.
-- `secondary` white + 1px border; `white` borderless (on lime/gray surfaces); `soft` gray-100; `ghost` transparent.
-- Sizes 32/40/48px. Press = scale(.98). Never more than one `primary` per card.
-
-### Chip
-
-Small pill for AI prompt suggestions and filter tokens; becomes a toggle button when onClick is set.
-
-```jsx
-<Chip icon="chart-column" onClick={ask}>Mostrar meu fluxo de caixa</Chip>
-<Chip selected onClick={toggle}>Finanças</Chip>
-```
-
-- 30px tall, 12px text, 1px gray-150 border. Selected = lime-50 + lime border.
-
-### Icon
-
-Stroke icon (Lucide set, copied locally) — use for every glyph in Prisma UI; never emoji or unicode symbols.
-
-```jsx
-<Icon name="wallet" size={20} />
-<Icon name="circle-dollar-sign" color="var(--lime-600)" />
-```
-
-- Default 20px / 1.75 stroke; nav uses 20px, inline-with-text 15–17px.
-- Color inherits currentColor. Use `--icon-secondary` for passive, `--lime-600` for brand accents on white.
-- `ICON_NAMES` lists every available glyph.
-
-### IconButton
-
-Icon-only button — card menus (outline ⋯), top-bar actions (ghost), mobile header and composer tools (white circle).
-
-```jsx
-<IconButton icon="ellipsis" label="Mais opções" variant="outline" size="sm" />
-<IconButton icon="bell" label="Notificações" variant="white" shape="circle" size="lg" dot />
-```
-
-- sm 28 / md 36 / lg 44px (lg = mobile touch target).
-- `outline` = white + border, radius 8: the "⋯" / "+" in card headers.
-- `inverse` circle = forest; `brand` circle = lime.
-
-### Kbd
+### Kbd · herdado
 
 Keyboard-shortcut keycap shown inside search fields (⌘ F).
 
@@ -91,25 +81,28 @@ Keyboard-shortcut keycap shown inside search fields (⌘ F).
 <Kbd>⌘</Kbd><Kbd>F</Kbd>
 ```
 
-- Space Grotesk 11px, 22px square, 1px border.
-
-### Logo
-
-Prisma brand lockup (faceted hexagon mark + "Prisma" wordmark) — use wherever the brand appears: sidebar, login, mobile header, footers.
-
-```jsx
-<Logo size={30} />
-<Logo variant="mark" size={24} />
-<Logo tone="light" size={40} />
-```
-
-- Mark is a raster (assets/logo-mark.png, transparent). Keep ≥16px tall; clear space = half the mark height.
-- Don't recolor, rotate, outline or place the mark on lime — use white, #F5F5F5 or forest backgrounds.
-- `Sidebar` renders `<Logo />` by default.
+- Geist Mono 11px, 22px square, 1px border.
 
 ## forms
 
-### Checkbox
+### TextField · REPZ
+
+Campo de texto de uma linha com rótulo, dica e erro.
+
+- Props: `label`, `hint`, `placeholder`, `value`/`defaultValue`, `onChange(string)`, `clearable`, `error`, `inputMode` (`decimal` para cargas), `icon`.
+- Fundo `surface-200`, contorno `border-strong` (3:1), foco em `flame-light`. Erro em `danger` com ícone e texto — nunca só a borda.
+- Rótulo sempre visível; placeholder é exemplo, não instrução.
+
+- Repz: aceita os atributos de `<input>` (`autoComplete`, `required`, `name`, `type="password"`…); `onChange` recebe o texto.
+
+### SegmentedControl · REPZ
+
+Seleção única de período ou visão (Semana · Mês · 6M · Ano).
+
+- Props: `options` `[{value, label}]`, `value`/`defaultValue`, `onChange`, `label` (nome acessível do grupo).
+- 2–4 opções, rótulos curtos (renderizados em `overline`). Fica acima do conteúdo que filtra ou fixo no rodapé, como nas referências.
+
+### Checkbox · herdado
 
 Square checkbox — table row selection and settings lists.
 
@@ -118,38 +111,11 @@ Square checkbox — table row selection and settings lists.
 <Checkbox aria-label="Selecionar todos" indeterminate />
 ```
 
-- Checked = forest fill with lime check.
+- Checked = ink fill with flame check.
 
-### Input
+### Radio · herdado
 
-Text field with optional label, icons, shortcut keycaps and validation.
-
-```jsx
-<Input leadingIcon="search" kbd={["⌘","F"]} placeholder="Buscar qualquer coisa" />
-<Input label="E-mail" hint="Usaremos para recibos" type="email" />
-<Input variant="filled" size="sm" placeholder="Buscar transação" trailingIcon="search" />
-```
-
-- 32/40/48px; radius 10. Focus = forest border + lime ring. Error = red border + message.
-
-### MonthPicker
-
-Seletor de mês global (adição do projeto, Fase 3) — fica na TopBar do app e muda o mês de todas as telas.
-
-```jsx
-<MonthPicker value={mes} onChange={setMes} current="2026-10" mode={modo} onModeChange={setModo} />
-<MonthPicker size="lg" value={mes} onChange={setMes} min="2025-01" max="2027-12" />
-```
-
-- ‹ e › andam um mês (ou um ano no modo `ano`); o rótulo `out/2026` abre a grade de 12 meses com o ano em ‹ 2026 ›.
-- `current` marca o mês atual com contorno lime e mostra o botão "Mês atual"; o selecionado fica em lime cheio.
-- `onModeChange` mostra o seletor Mês/Ano na grade (visões anuais). `min`/`max` desabilitam o que estiver fora. `align` (start · center · end) posiciona a grade; use `end` perto da borda direita.
-- Esc e clique fora fecham. Células com 44px de altura (`--touch-target`); `size="lg"` leva também as setas a 44px.
-- Valores sempre `YYYY-MM`; o componente não sabe a data de hoje — quem usa passa `current`. `defaultOpen` abre a grade sem roubar o foco (galeria).
-
-### Radio
-
-Round single-choice control — lime fill with white inner ring when selected (matches card picker).
+Round single-choice control — flame fill with an `ink` inner ring when selected (matches card picker).
 
 ```jsx
 <Radio name="plan" value="m" label="Mensal" defaultChecked />
@@ -157,7 +123,17 @@ Round single-choice control — lime fill with white inner ring when selected (m
 
 - 20px; for card selection rows use PaymentCardItem instead.
 
-### Select
+### Switch · herdado
+
+Binary on/off toggle for settings (notifications, card freeze). Intentional addition.
+
+```jsx
+<Switch label="Alertas de gastos incomuns" defaultChecked />
+```
+
+- On = flame track + ink thumb.
+
+### Select · herdado
 
 Custom dropdown (listbox popover) — period pickers ("Este mês"), category/account filters, model picker.
 
@@ -169,118 +145,58 @@ Custom dropdown (listbox popover) — period pickers ("Este mês"), category/acc
 - Keyboard: ↑/↓, Enter, Esc. Click-outside closes.
 - Options can carry an `icon` or `imageSrc` (flags).
 
-### Switch
+### MonthPicker · herdado
 
-Binary on/off toggle for settings (notifications, card freeze). Intentional addition.
-
-```jsx
-<Switch label="Alertas de gastos incomuns" defaultChecked />
-```
-
-- On = lime track + forest thumb.
-
-## navigation
-
-### AppShell
-
-Responsive admin layout — sidebar column + top bar + scrolling content; under 1024px (container width) the sidebar becomes a drawer.
+Seletor de mês global (adição do projeto, Fase 3) — fica na TopBar do app e muda o mês de todas as telas.
 
 ```jsx
-<div style={{height:'100vh'}}>
-  <AppShell sidebar={<Sidebar …/>} topbar={<TopBar onMenuClick={()=>setOpen(true)} …/>} drawerOpen={open} onDrawerClose={()=>setOpen(false)}>
-    …page…
-  </AppShell>
-</div>
+<MonthPicker value={mes} onChange={setMes} current="2026-10" mode={modo} onModeChange={setModo} />
+<MonthPicker size="lg" value={mes} onChange={setMes} min="2025-01" max="2027-12" />
 ```
 
-- Uses container queries (`container-name: prisma-shell`) so it also works inside device frames.
-- Give the parent an explicit height.
-- `bottomNav` (adição do projeto): barra inferior mostrada só abaixo de 1024px de container (ver BottomNav).
-
-### BottomNav
-
-Barra inferior fixa do celular (adição do projeto, Fase 3): Início · Cartões · Lançar (+) · Terceiros · Menu.
-
-```jsx
-<AppShell sidebar={…} topbar={…} bottomNav={
-  <BottomNav activeId="cartoes" onSelect={ir} items={[
-    {id:'inicio',label:'Início',icon:'house'}, {id:'cartoes',label:'Cartões',icon:'credit-card'},
-    {id:'lancar',label:'Lançar',icon:'plus',primary:true}, {id:'terceiros',label:'Terceiros',icon:'users'},
-    {id:'menu',label:'Menu',icon:'menu'}]} />} />
-```
-
-- Fundo `surface-card` com linha `border-default` em cima; ícones de 20px; ativo em `text-primary` com indicador lime.
-- O item `primary` vira o botão circular lime (`surface-brand`) elevado no centro — use em um item só.
-- Cada item tem ≥ `--touch-target` de altura; respeita `env(safe-area-inset-bottom)` (iPhone).
-- No `AppShell` (prop `bottomNav`) aparece só abaixo de 1024px de container, junto com a gaveta.
-- `count` mostra um contador no ícone; `disabled` apaga o item.
-
-### Breadcrumb
-
-Page-level breadcrumb in heading scale ("Visão geral / Detalhes do saldo").
-
-```jsx
-<Breadcrumb items={[{label:'Visão geral',onClick:back},{label:'Detalhes do saldo'}]} />
-```
-
-- Ancestors gray regular, current forest semibold.
-
-### Sidebar
-
-Left navigation rail — brand, account switcher, sectioned nav (MENU PRINCIPAL / PREFERÊNCIAS) and promo footer.
-
-```jsx
-<Sidebar account={{name:'Júlia Mendes',subtitle:'Conta pessoal'}} activeId="dash" onSelect={go}
-  sections={[{label:'Menu principal',items:[{id:'dash',label:'Painel',icon:'house'}]}]} />
-```
-
-- 256px wide, #F0F0F0. Active item = white + shadow-xs + semibold.
-- Inside AppShell it becomes an off-canvas drawer under 1024px.
-
-### Tabs
-
-Tab switcher — underline for in-card views (Receita/Despesa, Carteira/Investimento), segmented for mobile filters.
-
-```jsx
-<Tabs block items={[{value:'in',label:'Receita',meta:'(R$ 4.800)'},{value:'out',label:'Despesa',meta:'(R$ 3.500)'}]} defaultValue="out" />
-```
-
-- Arrow keys move between tabs. Horizontal overflow scrolls on small screens.
-
-### TopBar
-
-Page header — title + quoted description, ⌘F search, settings/help, avatar; collapses to hamburger + circle buttons inside a narrow AppShell.
-
-```jsx
-<TopBar title="Início" subtitle="“Acompanhe suas finanças com insights de IA.”" user={{name:'Júlia Mendes'}} onMenuClick={openDrawer} />
-```
-
-- 72px desktop / 60px mobile. Responds to the `prisma-shell` container, not the viewport.
-- `search={false}` esconde a busca do desktop (adição do projeto, para telas sem busca).
+- ‹ e › andam um mês (ou um ano no modo `ano`); o rótulo `out/2026` abre a grade de 12 meses com o ano em ‹ 2026 ›.
+- `current` marca o mês atual com contorno flame e mostra o botão "Mês atual"; o selecionado fica em flame cheio.
+- `onModeChange` mostra o seletor Mês/Ano na grade (visões anuais). `min`/`max` desabilitam o que estiver fora. `align` (start · center · end) posiciona a grade; use `end` perto da borda direita.
+- Esc e clique fora fecham. Células com 44px de altura (`--touch-target`); `size="lg"` leva também as setas a 44px.
+- Valores sempre `YYYY-MM`; o componente não sabe a data de hoje — quem usa passa `current`. `defaultOpen` abre a grade sem roubar o foco (galeria).
 
 ## data
 
-### AreaChart
+### StatTile · REPZ
 
-Smooth line/area chart with dashed lime crosshair and floating tooltip — wallet growth, cash flow over time.
+Card de métrica com rótulo, número grande e unidade (Peso, Tempo, Volume).
 
-```jsx
-<AreaChart labels={months} series={[{name:'Receita',data:inc,color:'var(--lime-500)'},{name:'Despesa',data:exp,color:'var(--forest-900)',area:false}]} />
-```
+- Props: `label`, `value` (texto ou nó), `unit` (canto inferior direito) ou `inlineUnit`, `delta` + `deltaDirection` (`up`/`down`), `onOpen` (mostra o botão `arrow-up-right`).
+- Número em `display-lg`; unidade em `caption` `ink-subtle`. Use em pares (grade de 2 no mobile, 4 no web).
+- O ponto laranja de alta tem texto acessível ("alta"); não use só cor para indicar direção.
 
-### BarChart
+- Repz: `loading` troca o valor por um traço (aria-busy).
 
-Diverging cash-flow bars — income (forest) up, expense (lime) down, hover tooltip.
+### TickMeter · REPZ
 
-```jsx
-<BarChart height={240} defaultActive={5} data={[{label:'Jan',income:6000,expense:4000}, …]} />
-```
+Medidor em ticks verticais — a assinatura visual do REPZ (volume da semana, progresso da rotina).
 
-- Fluid width; bars cap at 30px. Columns are focusable for keyboard users.
+- Props: `value` (0–1), `total` (nº de ticks, padrão 30), `startLabel`/`endLabel` (em `overline`), `label` (nome acessível), `height`.
+- Ticks ativos em `flame-mid`, inativos em `data-track`. Dentro do card Hoje, inverte para `on-flame`.
+- Um por bloco; não empilhe vários medidores sem rótulo.
 
-### Card
+### BalanceBar · REPZ
 
-The dashboard widget container — white, radius 16, no shadow, with optional title row and header actions.
+Barra empilhada de equilíbrio entre grupos musculares (até 3 séries + resto).
+
+- Props: `items` `[{label, value}]` (valores em %).
+- Série 1 no gradiente, série 2 em `data-2`, série 3 hachurada (`data-3`) — distinguíveis sem cor. Legenda abaixo com o valor em `display`.
+- Mais de 3 grupos: mostre os 3 maiores e um link para o detalhe.
+
+- Repz: sem itens, mostra o trilho vazio e "Sem dados no período".
+
+### Delta · REPZ + herdado
+
+Variação ao lado de um número, no visual do REPZ (ponto `flame` = alta; `surface-300` = queda; texto em `data-sm`). Duas formas: `value` numérico (formata com sinal de menos verdadeiro, `suffix`, `precision`) ou `direction` + `children`. Junta o Delta interno do StatTile do REPZ com o Delta exportado do sistema anterior (que era uma pílula verde/vermelha).
+
+### Card · herdado
+
+The card container — `surface-100`, `border-subtle`, `shadow-card`, `radius-lg`, with optional title row and header actions.
 
 ```jsx
 <Card title="Fluxo de caixa" actions={<Select size="sm" options={periods} />}>
@@ -288,9 +204,70 @@ The dashboard widget container — white, radius 16, no shadow, with optional ti
 </Card>
 ```
 
-- Flat on #F5F5F5; add `outline` when placed on white. Gap between cards: 12px.
+- Repz: sobre `bg`; `outline` usa `border-strong`; `tone="brand"` é o gradiente do card Hoje (texto `on-flame`, ações `outline`). Gap entre cards: `space-3` (mobile), `space-6` (web).
 
-### DataTable
+### ProgressBar · herdado
+
+Progress/score bar — the two-segment "split" bar for finance score and spending limits.
+
+```jsx
+<ProgressBar value={78} height={28} />
+<ProgressBar variant="bar" value={45} label="Limite de gastos" valueLabel="45%" />
+```
+
+### Gauge · herdado
+
+Medidor em semicírculo com até 5 faixas e ponteiro (adição do projeto, Fase 6) — o investidômetro (02 §12).
+
+```jsx
+<Gauge value={0.5448} />
+<Gauge value={0.92} size={160} caption="Outubro de 2026" />
+<Gauge value={null} />   {/* sem dados: sem ponteiro, "Sem dados" */}
+<Gauge value={null} loading />
+```
+
+- `value` de 0 a 1; as faixas padrão são as do investidômetro (≤ 22,5% · ≤ 45% · ≤ 55% · ≤ 77,5% · acima), com
+  limites inclusivos e o primeiro que couber, igual à planilha. `bands` troca as faixas (até 5, cores `--gauge-1..5`).
+- Só a faixa do valor fica opaca; o texto padrão é o rótulo da faixa (`label` substitui). `role="meter"` com o valor e o texto.
+- Largura `size` (padrão 240) com `max-width: 100%`: cabe em 360 px.
+
+### DonutChart · herdado
+
+Segmented donut with centered total — expense breakdown by category.
+
+```jsx
+<DonutChart label="Despesa total" value="R$ 3.500" segments={[{label:'Moradia',value:60,color:'var(--chart-1)'},{label:'Investimentos',value:15,color:'var(--chart-2)'}]} />
+```
+
+- Series order: ink → flame → mint → gray.
+
+### Legend · herdado
+
+Chart legend with square swatches; column mode shows values right-aligned.
+
+```jsx
+<Legend items={[{label:'Receita',color:'var(--chart-1)'},{label:'Despesa',color:'var(--chart-2)'}]} />
+```
+
+### AreaChart · herdado
+
+Smooth line/area chart with dashed flame crosshair and floating tooltip — wallet growth, cash flow over time.
+
+```jsx
+<AreaChart labels={months} series={[{name:'Receita',data:inc,color:'var(--flame-500)'},{name:'Despesa',data:exp,color:'var(--ink-900)',area:false}]} />
+```
+
+### BarChart · herdado
+
+Diverging cash-flow bars — income (ink) up, expense (flame) down, hover tooltip.
+
+```jsx
+<BarChart height={240} defaultActive={5} data={[{label:'Jan',income:6000,expense:4000}, …]} />
+```
+
+- Fluid width; bars cap at 30px. Columns are focusable for keyboard users.
+
+### DataTable · herdado
 
 Transactions table — gray header strip, sortable columns, row selection; reflows to a stacked list in narrow containers.
 
@@ -309,83 +286,144 @@ Transactions table — gray header strip, sortable columns, row selection; reflo
 - `mobileList={false}` mantém a tabela no container estreito, com rolagem horizontal (matrizes mês a mês, como o fluxo de caixa). `stickyFirstColumn` (adição do projeto) fixa a primeira coluna nessa rolagem.
 - `rowTone` (adição do projeto) destaca a linha: `section` (título de seção, fundo rebaixado e fonte maior) ou `total` (negrito com linha acima). As matrizes do app usam para seções recolhíveis e totais.
 
-### Delta
+## training
 
-Trend pill (+1,78%) with arrow; green for good, red for bad.
+### RoutineCard · REPZ
+
+Card de rotina/dia de treino; a variante `today` é o destaque laranja do topo de Treinos.
+
+- Props: `title`, `meta` (dias ou grupos musculares), `onOpen`, `onEdit` (mostra `sliders`), `today` + `progress` (0–1, mostra `TickMeter`).
+- `today`: gradiente da marca, `radius-xl`, texto `on-flame`. Só um por tela.
+- Grade de 2 no mobile, 3–4 no web; título curto (até ~18 caracteres por linha).
+
+- Repz: `done` marca a rotina feita na semana (check + "Feito" em `success`).
+
+### ExerciseRow · REPZ
+
+Linha de exercício numa rotina ou treino em andamento.
+
+- Props: `name`, `meta` ("3 × 10 reps", "15 min"), `image` (miniatura 56px), `done`, `onAdjust` (ajustar séries), `onOpen`.
+- Concluído: miniatura vira gradiente com check. A lista rola por trás do botão "Iniciar treino" fixo no rodapé.
+- Nome com reticências em uma linha; o detalhe mostra o nome completo.
+
+- Repz: `active` (exercício em andamento, contorno `border-strong`).
+
+### SetRow · REPZ
+
+Linha de série no treino em andamento: número, carga, reps e check.
+
+- Props: `index`, `weight`, `reps`, `done`/`defaultDone`, `onDoneChange`, `active` (série atual), `editing` (`'weight'`|`'reps'`) e `onEdit(campo)` para abrir o `NumberStepper`.
+- Tocar carga ou reps abre o ajuste (bottom sheet no mobile, painel no web); o check grande conclui e inicia o descanso.
+- Valores em `mono`; unidades KG/REPS em `overline`.
+
+- Repz: `disabled` bloqueia edição e check.
+
+### NumberStepper · REPZ
+
+Seletor de carga/reps com número gigante e vizinhos esmaecidos (estilo roda).
+
+- Props: `value`/`defaultValue`, `onChange`, `step` (1 para reps, 0.5/1/2.5 para kg), `min`, `max`, `unit`, `label`.
+- Teclado: ↑/→ soma, ↓/← subtrai. Botões −/+ com 56px de alvo. No relógio, a coroa digital controla o mesmo valor.
+- Mostre sempre a unidade; não use para valores sem limite claro.
+
+- Repz: `disabled`; os botões −/+ desabilitam no `min`/`max`.
+
+### StreakBadge · REPZ
+
+Cápsula de sequência ("16 dias") com brilho — o momento de conquista.
+
+- Props: `days`, `label` (padrão "dias"), `size` (`sm`), `markSrc` (monograma Z branco de `assets/Logos`).
+- Número no gradiente da marca em `display`, `glow-hero` atrás. Use na tela de treino concluído e no topo de Progresso — uma vez por tela.
+
+- Repz: a marca padrão é o monograma Z de `assets/logos` (`markSrc={null}` remove).
+
+## navigation
+
+### TabBar · REPZ
+
+Navegação inferior flutuante do mobile.
+
+- Props: `items` `[{id, label, icon}]` (3–5), `value`/`defaultValue`, `onChange`.
+- Padrão: Treinos (`grid`), Progresso (`progress`), Agenda (`calendar`). Ativo: fundo `surface-300` e ícone `flame`, `aria-current="page"`.
+- Fica `space-4` acima da área segura; some durante o treino em andamento. A partir de `bp-desktop` é substituída por `SideNav`.
+
+- Repz: itens flexíveis (cabem 5 destinos em 360px); o app usa Início · Corpo · Treino · Dieta · Coach.
+
+### SideNav · REPZ
+
+Navegação lateral do web (≥ `bp-desktop`), com todos os destinos.
+
+- Props: `items` `[{id, label, icon, badge?}]`, `value`/`defaultValue`, `onChange`, `logoSrc` (wordmark branco), `footer` (ex.: `Button` "Novo treino").
+- Largura `sidebar-width`, fundo `surface-100`. Mesmos destinos do mobile + Exercícios, Dieta e Corpo.
+
+- Repz: `onClose` mostra o botão de fechar (gaveta do AppShell no mobile); `logo` troca a marca do topo. Substitui o `Sidebar`/`NavItem` anteriores.
+
+### StepProgress · REPZ
+
+Indicador de etapas em traços para assistentes (criar treino, onboarding).
+
+- Props: `total`, `current` (índice a partir de 0).
+- Etapa atual em traço longo `ink`; feitas em `ink-subtle`; futuras em `data-track`. Fica no rodapé à esquerda, com `Próximo` à direita.
+
+### AppShell · herdado
+
+Responsive admin layout — sidebar column + top bar + scrolling content; under 1024px (container width) the sidebar becomes a drawer.
 
 ```jsx
-<Delta value={1.78} />
-<Delta value={-2.4} invert />
+<div style={{height:'100vh'}}>
+  <AppShell sidebar={<SideNav onClose={…} …/>} topbar={<TopBar onMenuClick={()=>setOpen(true)} …/>} drawerOpen={open} onDrawerClose={()=>setOpen(false)}>
+    …page…
+  </AppShell>
+</div>
 ```
 
-- Uses pt-BR decimal comma by default.
+- Uses container queries (`container-name: prisma-shell`) so it also works inside device frames.
+- Give the parent an explicit height.
+- `bottomNav` (adição do projeto): barra inferior mostrada só abaixo de 1024px de container (use `TabBar`).
 
-### DonutChart
+### TopBar · herdado
 
-Segmented donut with centered total — expense breakdown by category.
+Page header — title + quoted description, ⌘F search, settings/help, avatar; collapses to hamburger + circle buttons inside a narrow AppShell.
 
 ```jsx
-<DonutChart label="Despesa total" value="R$ 3.500" segments={[{label:'Moradia',value:60,color:'var(--chart-1)'},{label:'Investimentos',value:15,color:'var(--chart-2)'}]} />
+<TopBar title="Início" subtitle="“Acompanhe suas finanças com insights de IA.”" user={{name:'Júlia Mendes'}} onMenuClick={openDrawer} />
 ```
 
-- Series order: forest → lime → mint → gray.
+- 72px desktop / 60px mobile. Responds to the `prisma-shell` container, not the viewport.
+- `search={false}` esconde a busca do desktop (adição do projeto, para telas sem busca).
 
-### Gauge
+### Breadcrumb · herdado
 
-Medidor em semicírculo com até 5 faixas e ponteiro (adição do projeto, Fase 6) — o investidômetro (02 §12).
+Page-level breadcrumb in heading scale ("Visão geral / Detalhes do saldo").
 
 ```jsx
-<Gauge value={0.5448} />
-<Gauge value={0.92} size={160} caption="Outubro de 2026" />
-<Gauge value={null} />   {/* sem dados: sem ponteiro, "Sem dados" */}
-<Gauge value={null} loading />
+<Breadcrumb items={[{label:'Visão geral',onClick:back},{label:'Detalhes do saldo'}]} />
 ```
 
-- `value` de 0 a 1; as faixas padrão são as do investidômetro (≤ 22,5% · ≤ 45% · ≤ 55% · ≤ 77,5% · acima), com
-  limites inclusivos e o primeiro que couber, igual à planilha. `bands` troca as faixas (até 5, cores `--gauge-1..5`).
-- Só a faixa do valor fica opaca; o texto padrão é o rótulo da faixa (`label` substitui). `role="meter"` com o valor e o texto.
-- Largura `size` (padrão 240) com `max-width: 100%`: cabe em 360 px.
+- Ancestors gray regular, current ink semibold.
 
-### Legend
+### Tabs · herdado
 
-Chart legend with square swatches; column mode shows values right-aligned.
+Tab switcher — underline for in-card views (Receita/Despesa, Carteira/Investimento). Seleção única de período/visão: `SegmentedControl`.
 
 ```jsx
-<Legend items={[{label:'Receita',color:'var(--chart-1)'},{label:'Despesa',color:'var(--chart-2)'}]} />
+<Tabs block items={[{value:'in',label:'Receita',meta:'(R$ 4.800)'},{value:'out',label:'Despesa',meta:'(R$ 3.500)'}]} defaultValue="out" />
 ```
 
-### ProgressBar
-
-Progress/score bar — the two-segment "split" bar for finance score and spending limits.
-
-```jsx
-<ProgressBar value={78} height={28} />
-<ProgressBar variant="bar" value={45} label="Limite de gastos" valueLabel="45%" />
-```
-
-### StatTile
-
-KPI tile — icon box, label, big amount and trend; sits inside a Card (bordered) or alone.
-
-```jsx
-<StatTile icon="circle-dollar-sign" label="Receita" value="R$ 14.480,24" delta={1.78} />
-<StatTile variant="stack" icon="piggy-bank" iconTone="forest" label="Total poupado" value="R$ 56.000" delta={1.24} onMenu={…} />
-```
-
-- Value 22px semibold; tiles are 12px radius with 1px border.
+- Arrow keys move between tabs. Horizontal overflow scrolls on small screens.
 
 ## feedback
 
-### Dialog
+### Dialog · herdado
 
-Modal dialog — centered on desktop, bottom sheet under 560px; blurred forest scrim, Esc to close.
+Modal dialog — centered on desktop, bottom sheet under 560px; blurred ink scrim, Esc to close.
 
 ```jsx
 <Dialog open={open} onClose={close} title="Enviar dinheiro" description="Revise antes de confirmar."
   footer={<><Button variant="secondary" onClick={close}>Cancelar</Button><Button>Confirmar</Button></>}>…</Dialog>
 ```
 
-### Toast
+### Toast · herdado
 
 Transient notification card — confirmations, AI alerts, errors. Position it yourself (top-right desktop, top-center mobile).
 
@@ -393,94 +431,44 @@ Transient notification card — confirmations, AI alerts, errors. Position it yo
 <Toast tone="success" title="Transferência enviada" description="R$ 250,00 para Marina Costa" onClose={dismiss} />
 ```
 
-### Tooltip
+### Tooltip · herdado
 
-Hover/focus hint bubble — forest by default, light variant for data.
+Hover/focus hint bubble — ink by default, light variant for data.
 
 ```jsx
 <Tooltip content="Exportar CSV"><IconButton icon="download" label="Exportar" /></Tooltip>
 ```
 
-## finance
-
-### BalanceCard
-
-The lime "Saldo total" hero card — the single loudest element on a screen; one per view.
-
-```jsx
-<BalanceCard amount="R$ 20.670" currency="BRL" onAdd={…}
-  secondaryAction={{label:'Depositar'}} primaryAction={{label:'Enviar'}} />
-```
-
-- Soft white ring highlights echo the glossy 3D swirl of the source art.
-
-### CreditCard
-
-Payment-card visual — full (balance, network, last digits) or 56×36 mini thumbnail for lists.
-
-```jsx
-<CreditCard balance="R$ 2.981" last4="1777" expiry="20/26" />
-<CreditCard size="mini" tone="lime" last4="8744" />
-```
-
-- Network renders as plain text — no third-party logos.
-
-### CurrencySelect
-
-Flag + ISO code currency picker for exchange/convert widgets.
-
-```jsx
-<CurrencySelect defaultValue="USD" onChange={setFrom} />
-```
-
-- Flags from flag-icons (MIT), embedded as data URIs.
-
-### PaymentCardItem
-
-Selectable card row for "Seus cartões" — radio, mini card, name, masked number, menu.
-
-```jsx
-<PaymentCardItem name="Pessoal" last4="8744" tone="lime" selected onSelect={…} onMenu={…} />
-```
-
-- Selected = lime-50 fill + lime border. role="radio" — wrap a list in role="radiogroup".
-
 ## ai
 
-### AIComposer
+### Composer · REPZ
 
-"Pergunte qualquer coisa…" prompt box — gray sunken field, wand icon, attach/mic/image tools, lime Send.
+Caixa de pedido para o agente de IA ("Gerar treino com IA").
 
-```jsx
-<AIComposer onSubmit={ask} leading={<Chip>Finanças</Chip>} />
-```
+- Props: `placeholder`, `value`/`defaultValue`, `onChange`, `chips` (contexto já escolhido: split, local, dias), `onSubmit(texto)`, `label`.
+- O envio é um `IconButton` `flame`. A resposta da IA aparece acima como cards de dia (`RoutineCard`), editáveis antes de salvar.
+- Sempre ofereça o caminho manual ao lado ("Ou monte manualmente").
 
-- Enter sends, Shift+Enter newline; auto-grows to 180px.
+- Repz: `busy` (envio em andamento) e `disabled`; o envio fica desabilitado com o campo vazio. Substitui o `AIComposer` anterior.
 
-### AIOrb
+### ChatMessage · herdado
 
-The assistant's identity — a soft green raster orb; pulses while thinking.
-
-```jsx
-<AIOrb size={96} />
-<AIOrb size={30} thinking />
-```
-
-- Raster asset embedded (assets/ai-orb.png). Never replace with an emoji or robot icon.
-
-### ChatMessage
-
-Conversation bubble — user (forest, right) or assistant (white + orb, left), with typing state. Intentional addition.
+Conversation bubble — user (ink, right) or assistant (`surface-100` + monograma Z sobre flame, left), with typing state. Intentional addition.
 
 ```jsx
 <ChatMessage role="user">Quanto gastei com mercado?</ChatMessage>
 <ChatMessage actions time="14:02">Você gastou R$ 1.240 em setembro…</ChatMessage>
 ```
 
-### PromptCard
+### PromptCard · herdado
 
 Example-prompt card on the assistant empty state ("Acompanhar fluxo de caixa — Saiba mais →").
 
 ```jsx
 <PromptCard title="Detectar transações incomuns" description="Alertas instantâneos para cobranças suspeitas." onClick={…} />
 ```
+
+## Removidos na troca para o REPZ
+
+- Substituídos pelo equivalente do REPZ: `Button`, `IconButton`, `Chip`, `Icon` (o conjunto Lucide virou extensão do Icon do REPZ), `StatTile` → versões REPZ; `Input` → `TextField`; `AIComposer` → `Composer`; `BottomNav` → `TabBar`; `Sidebar`/`NavItem` → `SideNav`; variante `segmented` de `Tabs` → `SegmentedControl`.
+- Identidade do Prisma sem lugar no Repz (nenhum uso no app): grupo `finance` (`BalanceCard`, `CreditCard`, `CurrencySelect`, `PaymentCardItem`, bandeiras) e `AIOrb` (orbe verde; o avatar do coach no `ChatMessage` virou o monograma Z). Estão no histórico do git e em `docs/legado/`.

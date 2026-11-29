@@ -1,42 +1,38 @@
-// Moldura do app no design system do Prisma (mockup aprovado): topo com menu ☰, barra inferior
-// Início · Corpo · Treino · Dieta · Coach e a gaveta do menu com as telas secundárias.
+// Moldura do app no design system REPZ (D57): topo com menu ☰, TabBar flutuante
+// Início · Corpo · Treino · Dieta · Coach e a gaveta do menu (SideNav) com as telas secundárias.
 
 import { useState, type ReactNode } from 'react';
 import {
   AppShell as Moldura,
-  BottomNav,
   Button,
   Logo,
-  Sidebar,
+  SideNav,
+  TabBar,
   TopBar,
-  type BottomNavItem,
-  type NavSection,
+  type SideNavItem,
+  type TabBarItem,
 } from '@ds';
 import { aplicarAtualizacao, atualizacaoDisponivel } from '../../app/pwa';
 import { aviso, preferencias, treinoAberto } from '../../app/estado';
 import { navegar, rota, type Aba } from '../../app/roteador';
 import { SeloOffline } from '../componentes/SeloOffline';
 
-const BARRA: (BottomNavItem & { destino: string; aba: Aba })[] = [
+const BARRA: (TabBarItem & { destino: string; aba: Aba })[] = [
   { id: 'inicio', label: 'Início', icon: 'house', destino: '', aba: 'inicio' },
-  { id: 'corpo', label: 'Corpo', icon: 'heart-pulse', destino: 'corpo', aba: 'corpo' },
-  { id: 'treino', label: 'Treino', icon: 'activity', primary: true, destino: 'treino', aba: 'treino' },
-  { id: 'dieta', label: 'Dieta', icon: 'utensils', destino: 'dieta', aba: 'dieta' },
+  { id: 'corpo', label: 'Corpo', icon: 'heart', destino: 'corpo', aba: 'corpo' },
+  { id: 'treino', label: 'Treino', icon: 'dumbbell', destino: 'treino', aba: 'treino' },
+  { id: 'dieta', label: 'Dieta', icon: 'food', destino: 'dieta', aba: 'dieta' },
   { id: 'coach', label: 'Coach', icon: 'sparkles', destino: 'coach', aba: 'coach' },
 ];
 
 // Menu ☰ (BRIEFING-v2, seção 12). Cardio abre o registro; Configurações e Plano alimentar entram nos marcos V1/V6.
-const MENU: NavSection[] = [
-  {
-    items: [
-      { id: 'historico', label: 'Histórico', icon: 'history' },
-      { id: 'treino/cardio', label: 'Cardio', icon: 'zap' },
-      { id: 'plano', label: 'Plano de treino', icon: 'clipboard' },
-      { id: 'dieta', label: 'Plano alimentar', icon: 'utensils' },
-      { id: 'referencias', label: 'Referências', icon: 'book-open' },
-      { id: 'perfil', label: 'Perfil', icon: 'user' },
-    ],
-  },
+const MENU: SideNavItem[] = [
+  { id: 'historico', label: 'Histórico', icon: 'history' },
+  { id: 'treino/cardio', label: 'Cardio', icon: 'timer' },
+  { id: 'plano', label: 'Plano de treino', icon: 'clipboard' },
+  { id: 'dieta', label: 'Plano alimentar', icon: 'food' },
+  { id: 'referencias', label: 'Referências', icon: 'book-open' },
+  { id: 'perfil', label: 'Perfil', icon: 'user' },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -55,19 +51,22 @@ export function AppShell({ children }: { children: ReactNode }) {
       // A gaveta só existe aberta: fechada, os itens do menu não entram na árvore de acessibilidade
       sidebar={
         menuAberto && (
-          <Sidebar
-            brand={<Logo size={28} />}
-            sections={MENU}
-            activeId={r.aba === 'treino' && r.caminho[0] === 'cardio' ? 'treino/cardio' : r.aba}
-            onSelect={ir}
-            onClose={() => setMenuAberto(false)}
-          />
+          // aside nomeado como o Sidebar anterior (os E2E e leitores de tela acham o menu por ele); a nav interna é "Menu"
+          <aside aria-label="Navegação principal" className="repz-gaveta">
+            <SideNav
+              label="Menu"
+              items={MENU}
+              value={r.aba === 'treino' && r.caminho[0] === 'cardio' ? 'treino/cardio' : r.aba}
+              onChange={ir}
+              onClose={() => setMenuAberto(false)}
+            />
+          </aside>
         )
       }
       topbar={
         <TopBar
           className="repz-topo"
-          title={<Logo size={24} />}
+          title={<Logo size={20} />}
           search={false}
           onMenuClick={() => setMenuAberto(true)}
           mobileActions={<SeloOffline />}
@@ -76,10 +75,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         />
       }
       bottomNav={
-        <BottomNav
-          items={BARRA.map((b) => ({ ...b, count: undefined }))}
-          activeId={ativo ?? undefined}
-          onSelect={(id) => ir(BARRA.find((b) => b.id === id)?.destino ?? '')}
+        <TabBar
+          items={BARRA}
+          value={ativo ?? ''}
+          onChange={(id) => ir(BARRA.find((b) => b.id === id)?.destino ?? '')}
         />
       }
     >

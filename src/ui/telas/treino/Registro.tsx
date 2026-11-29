@@ -14,7 +14,8 @@ import {
   salvarNota,
   type TreinoAtivo,
 } from '../../../app/controlador-treino';
-import { Botao, Etiqueta } from '../../componentes/basicos';
+import { Etiqueta } from '../../componentes/basicos';
+import { Button } from '@ds';
 import { Folha } from '../../componentes/Folha';
 import { descansoTxt, faixaTxt } from '../plano/formatos';
 import { ICONE_ACAO, rirTxt, seriesTxt } from './formatos';
@@ -81,14 +82,15 @@ function Passo({
         {rotulo}
       </label>
       <div className="passo-linha">
-        <button
-          type="button"
-          className="botao botao-secundario passo-botao"
+        <Button
+          variant="secondary"
+          size="sm"
+          className="passo-botao"
           aria-label={`${rotulo} −${passoTxt}`}
           onClick={() => somar(-passo)}
         >
           −{passoTxt}
-        </button>
+        </Button>
         <input
           id={`campo-${rotulo}`}
           className="campo campo-grande numero"
@@ -97,14 +99,15 @@ function Passo({
           value={valor}
           onChange={(e) => aoMudar(e.currentTarget.value)}
         />
-        <button
-          type="button"
-          className="botao botao-secundario passo-botao"
+        <Button
+          variant="secondary"
+          size="sm"
+          className="passo-botao"
           aria-label={`${rotulo} +${passoTxt}`}
           onClick={() => somar(passo)}
         >
           +{passoTxt}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -164,12 +167,12 @@ function LinhaSerie({ s, porTempo, n }: { s: SerieRealizada; porTempo: boolean; 
       </div>
       <BotoesRir valor={rir} aoMudar={setRir} rotulo={`RIR da série ${n}`} />
       <div className="acoes-lado">
-        <Botao variante="secundario" onClick={() => setEditando(false)}>
+        <Button variant="secondary" onClick={() => setEditando(false)}>
           Cancelar
-        </Botao>
-        <Botao disabled={!dados} onClick={() => void salvar()}>
+        </Button>
+        <Button disabled={!dados} onClick={() => void salvar()}>
           Salvar série {n}
-        </Botao>
+        </Button>
       </div>
     </li>
   );
@@ -238,9 +241,9 @@ function MenuAcoes({
           onChange={(ev) => setNota(ev.currentTarget.value)}
         />
         <div className="pilha">
-          <Botao bloco onClick={acao(() => salvarNota(item, nota))}>
+          <Button block onClick={acao(() => salvarNota(item, nota))}>
             Salvar nota
-          </Botao>
+          </Button>
         </div>
       </Folha>
     );
@@ -250,12 +253,12 @@ function MenuAcoes({
       <Folha titulo="Descartar treino?" aoFechar={aoFechar}>
         <p>O treino sai do histórico e não conta para as sugestões. As séries ficam guardadas no aparelho.</p>
         <div className="pilha">
-          <Botao bloco variante="perigo" onClick={acao(() => despachar({ tipo: 'DESCARTAR' }))}>
+          <Button block variant="danger" onClick={acao(() => despachar({ tipo: 'DESCARTAR' }))}>
             Descartar treino
-          </Botao>
-          <Botao bloco variante="secundario" onClick={aoFechar}>
+          </Button>
+          <Button block variant="secondary" onClick={aoFechar}>
             Voltar
-          </Botao>
+          </Button>
         </div>
       </Folha>
     );
@@ -406,21 +409,21 @@ function FormSerie({
 
       <div className="rodape-acao">
         <div className="rodape-linha">
-          <Botao
-            variante="secundario"
+          <Button
+            variant="secondary"
             className="botao-mais"
             aria-label="Mais ações"
             onClick={() => setMenu('menu')}
           >
             ⋯
-          </Botao>
-          <Botao
-            bloco
+          </Button>
+          <Button
+            block
             disabled={!dados || semVariante}
             onClick={() => dados && void despachar({ tipo: 'CONCLUIR_SERIE', dados })}
           >
             {semVariante ? 'Escolha a variante' : `Concluir série ${n}`}
-          </Botao>
+          </Button>
         </div>
       </div>
       {menu && (

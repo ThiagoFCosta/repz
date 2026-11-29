@@ -3,6 +3,7 @@ import { PREFERENCIAS_PADRAO, type MetaValores, type Preferencias } from '../tip
 
 const PADRAO: MetaValores = {
   planoAtivoId: null,
+  planoAlimentarAtivoId: null,
   preferencias: PREFERENCIAS_PADRAO,
   persistencia: 'indisponivel',
 };

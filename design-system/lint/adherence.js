@@ -31,8 +31,8 @@ export const adherenceConsumers = {
     {
       patterns: [
         {
-          group: ['**/design-system/components/**', '**/design-system/templates/**'],
-          message: "Importe componentes do design system de '@ds' (e templates de '@ds-templates'), não dos arquivos internos.",
+          group: ['**/design-system/components/**'],
+          message: "Importe componentes do design system de '@ds', não dos arquivos internos.",
         },
       ],
     },
@@ -40,4 +40,4 @@ export const adherenceConsumers = {
 };
 
 /** Metadados do Claude Design (bloco "x-omelette"): tokens e famílias de fonte conhecidas. */
-export const adherenceFontFamilies = raw['x-omelette']?.fontFamilies ?? ['Urbanist', 'Plus Jakarta Sans', 'Space Grotesk'];
+export const adherenceFontFamilies = raw['x-omelette']?.fontFamilies ?? ['Archivo Expanded', 'Geist', 'Geist Mono'];

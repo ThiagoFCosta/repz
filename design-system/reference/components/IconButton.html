@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Referência visual do export do REPZ (não é componente do app). Abre sozinho: tokens, CSS e JS do bundle
+     original e React 18 UMD locais (design-system/reference/). Componentes de verdade: design-system/components. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script src="../vendor/react.production.min.js"></script>
+<script src="../vendor/react-dom.production.min.js"></script>
+<script src="../bundle.js"></script>
+<meta charset="utf-8"><title>IconButton — preview</title>
+<style>
+  .pv { padding: var(--space-4); display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; }
+  .pv-col { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); }
+  .pv-label { font: 500 11px/14px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-subtle); }
+  
+</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var R = window.Repz, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'pv' },
+    h(R.IconButton, { icon: 'chevron-left', label: 'Voltar' }),
+    h(R.IconButton, { icon: 'sliders', label: 'Filtros' }),
+    h(R.IconButton, { icon: 'plus', label: 'Novo treino' }),
+    h(R.IconButton, { icon: 'arrow-up-right', size: 'sm', label: 'Abrir' }),
+    h(R.IconButton, { icon: 'arrow-up', tone: 'flame', label: 'Enviar' }),
+    h(R.IconButton, { icon: 'info', tone: 'ghost', label: 'Informações' })));
+</script>
+</body>
+</html>

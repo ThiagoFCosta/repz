@@ -34,7 +34,7 @@ export interface Remoto {
   excluir(tabela: string, itens: { id: string; em: string }[]): Promise<void>;
   receber(tabela: string, desde: string | null, limite: number): Promise<LinhaRemota[]>;
   // Um plano ativo por usuário (índice único): desativa os outros e ativa este
-  ativarPlano(id: string | null, em: string): Promise<void>;
+  ativarPlano(id: string | null, em: string, tabela?: 'planos_treino' | 'planos_alimentares'): Promise<void>;
 }
 
 // Mensagens de erro já em pt-BR, prontas para a tela

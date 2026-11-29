@@ -7,7 +7,17 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import { adherenceConsumers, adherenceEverywhere } from './design-system/lint/adherence.js';
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'referencia', 'playwright-report', 'test-results', 'dev-dist'] },
+  {
+    ignores: [
+      'dist',
+      'coverage',
+      'referencia',
+      'playwright-report',
+      'test-results',
+      'dev-dist',
+      'design-system/reference',
+    ],
+  },
   js.configs.recommended,
   {
     // Só as regras clássicas: as do React Compiler (immutability, set-state-in-effect) não combinam com os
@@ -68,7 +78,8 @@ export default tseslint.config(
       'import-x/extensions': ['error', 'always', { ignorePackages: true }],
     },
   },
-  // Aderência ao design system do Prisma (design-system/README.md): hex, px e fontes fora do sistema
+  // Aderência ao design system REPZ (design-system/README.md, DESIGN.md): hex, px e fontes fora do sistema.
+  // O CSS do app é checado por design-system/lint/css-tokens.mjs (npm run lint)
   { files: ['design-system/**/*.{ts,tsx}'], rules: adherenceEverywhere },
   { files: ['src/ui/**/*.{ts,tsx}'], rules: adherenceConsumers },
   prettier,

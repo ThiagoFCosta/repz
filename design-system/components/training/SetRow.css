@@ -1,0 +1,88 @@
+@layer components {
+  .rz-set {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    border-radius: var(--radius-full);
+    background: var(--surface-100);
+    border: 1px solid var(--border-subtle);
+  }
+  .rz-set--active {
+    border-color: var(--border-strong);
+  }
+  .rz-set--disabled {
+    opacity: var(--opacity-disabled);
+  }
+  .rz-set__num {
+    width: var(--control-md);
+    height: var(--control-md);
+    display: grid;
+    place-items: center;
+    flex: none;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border-subtle);
+    font: var(--text-data-sm);
+    color: var(--ink-subtle);
+  }
+  .rz-set__field {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    height: var(--control-md);
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-full);
+    background: var(--surface-200);
+    border: 1px solid transparent;
+    color: var(--ink);
+    cursor: pointer;
+    font: inherit;
+    transition: background-color var(--duration-fast) var(--ease-standard);
+  }
+  .rz-set__field:hover:not([disabled]) {
+    background: var(--surface-300);
+  }
+  .rz-set__field[aria-pressed='true'] {
+    border-color: var(--flame);
+    background: var(--bg);
+  }
+  .rz-set__field[disabled],
+  .rz-set__check[disabled] {
+    cursor: not-allowed;
+  }
+  .rz-set__value {
+    font: var(--text-data-lg);
+    font-variant-numeric: tabular-nums;
+  }
+  .rz-set__unit {
+    font: var(--text-overline);
+    letter-spacing: var(--tracking-caps);
+    color: var(--ink-subtle);
+  }
+  .rz-set__check {
+    width: var(--control-md);
+    height: var(--control-md);
+    flex: none;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--ink-muted);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      transform var(--duration-fast) var(--ease-standard);
+  }
+  .rz-set__check:active:not([disabled]) {
+    transform: scale(var(--press-scale));
+  }
+  .rz-set__check[aria-pressed='true'] {
+    background: var(--flame);
+    border-color: var(--flame);
+    color: var(--on-flame);
+  }
+}

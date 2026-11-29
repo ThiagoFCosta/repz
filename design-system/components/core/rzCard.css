@@ -1,0 +1,12 @@
+/* Base de card do REPZ (porte de "Card base" do bundle.css): StatTile, RoutineCard e Card usam. */
+@layer components {
+  .rz-card {
+    position: relative;
+    border-radius: var(--radius-lg);
+    background: var(--surface-100);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+    padding: var(--space-5);
+    color: var(--ink);
+  }
+}

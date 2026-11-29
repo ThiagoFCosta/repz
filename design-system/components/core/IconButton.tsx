@@ -3,28 +3,29 @@ import { Icon, type IconName } from './Icon';
 import { cx } from './cx';
 import './IconButton.css';
 
-export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+/** Botão só de ícone, circular. `label` é obrigatório (vira aria-label e title). */
+export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
   icon: IconName;
-  /** Rótulo acessível obrigatório (também vira title) */
   label: string;
-  variant?: 'ghost' | 'outline' | 'white' | 'soft' | 'brand' | 'inverse';
-  size?: 'sm' | 'md' | 'lg';
-  shape?: 'square' | 'circle';
-  /** Ponto vermelho de notificação */
+  /** md = control-md (44px); sm = control-sm (36px) com área de toque estendida a 44px */
+  size?: 'md' | 'sm';
+  /** padrão = surface-200; flame = envio/destaque; ghost = sem fundo */
+  tone?: 'flame' | 'ghost';
+  /** Ponto de notificação (flame). Adição do projeto. */
   dot?: boolean;
-  count?: number;
-  iconSize?: number;
 }
 
-export function IconButton({ icon, label, variant = 'ghost', size = 'md', shape = 'square', dot = false, count, iconSize, className, ...rest }: IconButtonProps) {
-  const s = iconSize ?? (size === 'sm' ? 16 : size === 'lg' ? 22 : 19);
+export function IconButton({ icon, label, size = 'md', tone, dot = false, className, type = 'button', ...rest }: IconButtonProps) {
   return (
-    <button type="button" aria-label={label} title={label}
-      className={cx('pr-ib', `pr-ib--${variant}`, size !== 'md' && `pr-ib--${size}`, shape === 'circle' && 'pr-ib--circle', className)}
-      {...rest}>
-      <Icon name={icon} size={s} />
-      {dot && !count ? <span className="pr-ib__dot" aria-hidden="true" /> : null}
-      {count ? <span className="pr-ib__count">{count > 99 ? '99+' : count}</span> : null}
+    <button
+      type={type}
+      className={cx('rz-iconbtn rz-focusable', size === 'sm' && 'rz-iconbtn--sm', tone && `rz-iconbtn--${tone}`, className)}
+      aria-label={label}
+      title={label}
+      {...rest}
+    >
+      <Icon name={icon} size={size === 'sm' ? 16 : 20} />
+      {dot ? <span className="rz-iconbtn__dot" aria-hidden="true" /> : null}
     </button>
   );
 }

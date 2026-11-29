@@ -60,7 +60,7 @@ export function sugerirVinculoDias(
   sessoes: readonly string[],
 ): { sessoes: string[]; descanso: boolean }[] {
   const n = (s: string) => normalizarNome(s);
-  const perna = sessoes.filter((s) => /leg|perna|inferior/.test(n(s)));
+  const perna = sessoes.filter((s) => /leg|perna|inferior|lower/.test(n(s)));
   const usados = new Set<string>();
   const saida = dias.map((d) => {
     const nd = n(d.nome);
