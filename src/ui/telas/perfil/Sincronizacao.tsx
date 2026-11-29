@@ -30,7 +30,7 @@ export function CartaoSincronizacao() {
                 : `${s.erros.length} registros não sincronizaram`}
               : {s.erros[0]!.erro}
             </p>
-            <Button variant="secondary" size="sm" onClick={() => void tentarDeNovo()}>
+            <Button variant="secondary" onClick={() => void tentarDeNovo()}>
               Tentar de novo
             </Button>
           </div>

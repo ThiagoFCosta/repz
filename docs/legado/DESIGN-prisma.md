@@ -348,7 +348,7 @@ components:
     height: 40px
 ---
 
-<!-- LEGADO (D57, 29/11/2026): contrato visual do design system Prisma, que o Repz usou até a troca para o REPZ.
+<!-- LEGADO (D62, 29/11/2026): contrato visual do design system Prisma, que o Repz usou até a troca para o REPZ.
      Não vale mais; o contrato atual é ../../DESIGN.md. Guardado sem alterações para consulta. -->
 
 # Prisma — contrato visual

@@ -1,4 +1,4 @@
-> **Legado (D57, 29/11/2026).** Fundamentos do design system Prisma. Os atuais são
+> **Legado (D62, 29/11/2026).** Fundamentos do design system Prisma. Os atuais são
 > `design-system/guidelines/fundamentos.md`. Guardado sem alterações para consulta.
 
 <!-- Original: design-system-export/readme.md (export do Claude Design). Texto preservado; só o "Index" foi

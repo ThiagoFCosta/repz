@@ -1,4 +1,4 @@
-> **Legado (D57, 29/11/2026).** Guia de componentes do design system Prisma. O atual é
+> **Legado (D62, 29/11/2026).** Guia de componentes do design system Prisma. O atual é
 > `design-system/guidelines/componentes.md`. Guardado sem alterações para consulta.
 
 # Componentes — guia de uso

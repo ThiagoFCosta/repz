@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: REPZ
-# Repz: contrato visual e fonte da verdade dos tokens (D57). Substitui o design system do Prisma (o texto antigo está em
+# Repz: contrato visual e fonte da verdade dos tokens (D62). Substitui o design system do Prisma (o texto antigo está em
 # docs/legado/DESIGN-prisma.md). Mudou token aqui, mude também em design-system/tokens/tokens.json e repz.css no mesmo
 # commit. Valores e descrições vêm do export do Claude Design (tokens.json); acréscimos do projeto marcados com "Repz:".
 description: >-

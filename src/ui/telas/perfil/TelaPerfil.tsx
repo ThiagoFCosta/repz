@@ -5,6 +5,7 @@ import { Avatar, Button, Card } from '@ds';
 import { sair, usuarioAtual } from '../../../app/sessao';
 import { Cabecalho } from '../../componentes/basicos';
 import { CartaoSincronizacao } from './Sincronizacao';
+import { CartaoAgente } from './AgenteClaude';
 
 export function TelaPerfil() {
   const u = usuarioAtual.value;
@@ -23,6 +24,7 @@ export function TelaPerfil() {
         </div>
       </Card>
       <CartaoSincronizacao />
+      <CartaoAgente />
       <div className="pilha perfil-acoes">
         <p className="muted pequeno">
           Ao sair, seus dados continuam neste celular. O que ainda não subiu sobe quando você entrar de novo.

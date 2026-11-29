@@ -632,3 +632,81 @@ body,
   min-height: var(--touch-target);
   cursor: pointer;
 }
+
+/* ---- Coach e conector (V7): avisos, comentários, rotinas, revisão de rascunho, consentimento ---- */
+.aviso-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.aviso-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+}
+
+.aviso-item + .aviso-item {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.aviso-texto,
+.aviso-item p {
+  margin: 0;
+}
+
+.aviso-lido .aviso-texto {
+  color: var(--text-secondary);
+}
+
+.aviso-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.coach-texto {
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+.coach-alerta {
+  color: var(--text-warning);
+  margin: var(--space-2) 0 0;
+}
+
+.comentario-coach .coach-texto {
+  margin-top: var(--space-2);
+}
+
+.consentir h1 {
+  font-size: var(--text-xl);
+  margin: 0;
+}
+
+.consentir-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.consentir-lista li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+/* Endereço do conector: quebra em vez de rolar (sem região rolável sem foco) */
+.agente-url {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--bg-page);
+}

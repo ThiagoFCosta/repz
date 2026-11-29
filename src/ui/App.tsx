@@ -31,8 +31,22 @@ const TelaDesignSystem = import.meta.env.DEV
   ? lazy(() => import('./telas/design-system/TelaDesignSystem'))
   : null;
 
+// Coach sob demanda (D45): revisão, avisos, comentários, rotinas e a revisão de rascunhos do Claude
+const TelaCoach = lazy(() => import('./telas/coach/TelaCoach'));
+const Coach = () => (
+  <Suspense fallback={<p className="muted">Carregando…</p>}>
+    <TelaCoach />
+  </Suspense>
+);
+
+// Consentimento do conector (/oauth/consentir): fora da moldura e carregado à parte (ARCHITECTURE 11.2)
+const TelaConsentir = lazy(() => import('./telas/oauth/TelaConsentir'));
+const emConsentimento = () =>
+  typeof location !== 'undefined' && location.pathname.startsWith('/oauth/consentir');
+
 const TELAS: Partial<Record<Aba, () => ReactNode>> = {
   dieta: Dieta,
+  coach: Coach,
   inicio: TelaInicio,
   treino: AbaTreino,
   historico: TelaHistorico,
@@ -60,6 +74,12 @@ export function App() {
   if (usuarioAtual.value === undefined) return null;
   if (usuarioAtual.value === null) return <TelaLogin />;
   if (definindoSenha.value) return <TelaDefinirSenha />;
+  if (emConsentimento())
+    return (
+      <Suspense fallback={null}>
+        <TelaConsentir />
+      </Suspense>
+    );
   if (!carregado.value) return null;
   // Fora do app instalado, até ser dispensada (BRIEFING 11)
   if (mostrarBoasVindas.value) return <BoasVindas />;

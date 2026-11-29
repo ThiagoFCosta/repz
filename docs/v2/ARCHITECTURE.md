@@ -50,14 +50,14 @@
 
 ```
 App_Treino/
-  BRIEFING.md · BRIEFING-v2.md · README.md · AGENTS.md · CLAUDE.md · DESIGN.md    # DESIGN.md = contrato visual REPZ (D57); CLAUDE.md importa AGENTS.md
+  BRIEFING.md · BRIEFING-v2.md · README.md · AGENTS.md · CLAUDE.md · DESIGN.md    # DESIGN.md = contrato visual REPZ (D62); CLAUDE.md importa AGENTS.md
   netlify.toml                                                                        # headers do Prisma + CSP com o Supabase
   docs/  ARCHITECTURE.md · PLAN.md · VALIDACAO.md (v1)
          v2/ ARCHITECTURE.md · PLAN.md · DECISOES.md · VALIDACAO.md (por marco)
          Repz - Mockup identidade Prisma.pdf
   referencia/            # v1 (parser) e dieta/ (protótipos da v2); fora do build e do lint
   dados-reais/           # NO .gitignore: PDF do NutriDiet, backups, prints
-  design-system/         # biblioteca REPZ (D57): tokens, componentes, guidelines, lint, reference/ (HTMLs do export)
+  design-system/         # biblioteca REPZ (D62): tokens, componentes, guidelines, lint, reference/ (HTMLs do export)
   supabase/
     config.toml
     migrations/          # AAAAMMDDhhmmss_vN_assunto.sql
@@ -148,7 +148,7 @@ Troca **de uma vez, dentro do marco V1**, numa sequência de commits pequenos, c
 
 ## 6. Design system
 
-> Atualizada pela **D57** (29/11/2026): a identidade do Prisma (lime/forest, Urbanist) foi trocada pelo design system **REPZ**.
+> Atualizada pela **D62** (29/11/2026): a identidade do Prisma (lime/forest, Urbanist) foi trocada pelo design system **REPZ**.
 > O texto anterior desta seção está no histórico do git; o contrato antigo, em `docs/legado/DESIGN-prisma.md`.
 
 - **Biblioteca REPZ** em `design-system/` (export do Claude Design triado e portado), alias `@ds` e lint de aderência

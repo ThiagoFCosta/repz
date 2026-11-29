@@ -1,4 +1,4 @@
-// Gera os ícones do app a partir da marca REPZ (D57): o monograma "Z" branco sobre flame, como manda
+// Gera os ícones do app a partir da marca REPZ (D62): o monograma "Z" branco sobre flame, como manda
 // design-system/assets/logos/README.md ("ícone do app sobre flame"). O vetor vem do arquivo, nunca é redesenhado.
 // Os PNGs são rasterizados pelo Chromium do Playwright (já é dependência de desenvolvimento).
 // Uso: node scripts/gerar-icones.mjs  → public/icones/*.png e icone.svg

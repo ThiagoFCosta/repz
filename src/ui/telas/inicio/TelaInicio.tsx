@@ -14,6 +14,7 @@ import {
   semanaResumo,
   pesos,
   treinoAberto,
+  avisos,
 } from '../../../app/estado';
 import {
   duracaoDaSessao,
@@ -38,6 +39,7 @@ import { Cartao, Pilula } from '../../componentes/basicos';
 import { decorrido } from '../treino/formatos';
 import { Button, Card } from '@ds';
 import { FolhaCheckin } from './FolhaCheckin';
+import { ListaAvisos } from '../../componentes/Avisos';
 import { mediaMovel7, tendencia } from '../../../dominio/corpo/corpo';
 import { formatarDecimal } from '../../../dominio/numeros';
 
@@ -199,6 +201,21 @@ function CartaoCardio() {
   );
 }
 
+// Avisos do coach (V7): só aparece quando o Claude deixou algum aviso
+function CartaoAvisos() {
+  if (!avisos.value.length) return null;
+  const naoLidos = avisos.value.filter((a) => !a.lidoEm).length;
+  return (
+    <Card
+      aria-label="Avisos do coach"
+      title="Avisos do coach"
+      subtitle={naoLidos ? `${naoLidos} não lido${naoLidos > 1 ? 's' : ''}` : undefined}
+    >
+      <ListaAvisos />
+    </Card>
+  );
+}
+
 // Lembrete discreto (9.9): último backup há mais de 30 dias, ou nunca feito com treino registrado
 function LembreteBackup() {
   const [ocupado, setOcupado] = useState(false);
@@ -255,6 +272,7 @@ export function TelaInicio() {
       <section>
         <h1>{saudacao()}</h1>
         {treinoAberto.value && <CartaoTreinoAberto />}
+        <CartaoAvisos />
         <Cartao titulo="Comece pelo seu plano">
           <p>Importe o PDF do plano que a sua IA gerou. O app lê o anexo TREINO v1 e monta os treinos.</p>
           <Button block onClick={() => navegar('plano/importar')}>
@@ -283,6 +301,7 @@ export function TelaInicio() {
       {semana?.antesDoInicio && <p className="muted pequeno">O bloco ainda não começou.</p>}
 
       {treinoAberto.value ? <CartaoTreinoAberto /> : <CartaoProximoTreino />}
+      <CartaoAvisos />
       <CartaoSemana />
       <CartaoCardio />
 
