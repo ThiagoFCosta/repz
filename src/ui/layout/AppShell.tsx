@@ -1,4 +1,4 @@
-// Moldura do app no design system REPZ (D57): topo com menu ☰, TabBar flutuante
+// Moldura do app no design system REPZ (D62): topo com menu ☰, TabBar flutuante
 // Início · Corpo · Treino · Dieta · Coach e a gaveta do menu (SideNav) com as telas secundárias.
 
 import { useState, type ReactNode } from 'react';

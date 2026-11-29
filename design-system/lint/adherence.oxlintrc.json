@@ -1,5 +1,5 @@
 {
-  "$comment": "Aderência ao design system REPZ (formato oxlint, convertido para ESLint por adherence.js). O export do REPZ não trouxe config de lint: esta é a do sistema anterior com as fontes e os grupos trocados para o REPZ (D57). As regras de props JSX saíram: o contrato de props é o TypeScript.",
+  "$comment": "Aderência ao design system REPZ (formato oxlint, convertido para ESLint por adherence.js). O export do REPZ não trouxe config de lint: esta é a do sistema anterior com as fontes e os grupos trocados para o REPZ (D62). As regras de props JSX saíram: o contrato de props é o TypeScript.",
   "plugins": ["import"],
   "rules": {
     "no-restricted-imports": [

@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import type { ReactNode } from 'react';
 import { Badge, Card, cx, type BadgeTone } from '@ds';
 
-// Adaptadores de domínio sobre a biblioteca (design-system/, D57). O antigo `Botao` saiu: use `Button` de '@ds'.
+// Adaptadores de domínio sobre a biblioteca (design-system/, D62). O antigo `Botao` saiu: use `Button` de '@ds'.
 // `Cartao`, `Pilula` e `Etiqueta` ficam só como vocabulário das telas da v1: por baixo são `Card` e `Badge`.
 
 /** Card da v1: `Card` do @ds + a classe `cartao` (espaçamento entre cards das telas antigas) e título h2. */

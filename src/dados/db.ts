@@ -7,6 +7,9 @@ import { middlewareSincronia, chaveMarca, type MarcaSincronia } from './sincroni
 const STORES_V2 = ['planos', 'treinos', 'series', 'cardio', 'configExercicios', 'meta'];
 import type {
   AliasAlimentoLocal,
+  AvisoLocal,
+  ComentarioLocal,
+  ExecucaoLocal,
   CardioRealizado,
   CheckinLocal,
   ConfigExercicio,
@@ -38,6 +41,9 @@ export class RepzDb extends Dexie {
   fita!: EntityTable<FitaLocal, 'id'>;
   planosAlimentares!: EntityTable<PlanoAlimentarLocal, 'id'>;
   aliasesAlimento!: EntityTable<AliasAlimentoLocal, 'texto'>;
+  avisos!: EntityTable<AvisoLocal, 'id'>;
+  comentarios!: EntityTable<ComentarioLocal, 'id'>;
+  execucoes!: EntityTable<ExecucaoLocal, 'id'>;
 
   constructor(nome = NOME_DB) {
     super(nome);
@@ -81,6 +87,12 @@ export class RepzDb extends Dexie {
     this.version(5).stores({ pesos: 'id, data', bio: 'id, data', fita: 'id, data, local' });
     // v6 (V6 · dieta): planos alimentares (documento, D38) e vínculos confirmados de alimentos
     this.version(6).stores({ planosAlimentares: 'id, importadoEm', aliasesAlimento: 'texto' });
+    // v7 (V7 · conector): avisos, comentários do coach e execuções das rotinas, gravados pelo agente
+    this.version(7).stores({
+      avisos: 'id, criadoEm',
+      comentarios: 'id, alvoId',
+      execucoes: 'id, executadaEm',
+    });
     this.use(middlewareSincronia);
   }
 }

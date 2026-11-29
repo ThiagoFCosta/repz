@@ -2,6 +2,9 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   ErroRede,
   ErroRemoto,
+  type ClienteAgente,
+  type PedidoOAuth,
+  type RascunhoRemoto,
   type LinhaRemota,
   type Remoto,
   type ResultadoEnvio,
@@ -113,6 +116,109 @@ export class SupabaseRemoto implements Remoto {
     if (!id) return;
     const b = await sb.from(tabela).update({ ativo: true, atualizado_em: em }).eq('id', id);
     if (b.error) throw ehRede(b.error) ? new ErroRede() : new ErroRemoto(b.error.message);
+  }
+
+  // ---- Conector do Claude (ARCHITECTURE 11) ----
+
+  async rascunho(id: string): Promise<RascunhoRemoto | null> {
+    const sb = await this.cliente();
+    const { data, error } = await sb
+      .from('rascunhos')
+      .select('id, tipo, conteudo, previa, avisos, expira_em, confirmado_em, descartado_em')
+      .eq('id', id)
+      .maybeSingle();
+    if (error) throw ehRede(error) ? new ErroRede() : new ErroRemoto('Não foi possível abrir o rascunho.');
+    return (data as RascunhoRemoto | null) ?? null;
+  }
+  async reservarRascunho(id: string): Promise<boolean> {
+    const sb = await this.cliente();
+    const { data, error } = await sb.rpc('reservar_rascunho', { p_id: id });
+    if (error) throw ehRede(error) ? new ErroRede() : new ErroRemoto('Não foi possível reservar o rascunho.');
+    return data === true;
+  }
+  async concluirRascunho(id: string, resultado: Record<string, unknown> | null): Promise<void> {
+    const sb = await this.cliente();
+    // Sem atualizado_em: a reserva foi carimbada pelo relógio do banco (last-write-wins)
+    const { error } = await sb
+      .from('rascunhos')
+      .update(resultado ? { resultado } : { confirmado_em: null })
+      .eq('id', id);
+    if (error) throw ehRede(error) ? new ErroRede() : new ErroRemoto(error.message);
+  }
+  async descartarRascunho(id: string, em: string): Promise<boolean> {
+    const sb = await this.cliente();
+    const { data, error } = await sb
+      .from('rascunhos')
+      .update({ descartado_em: em })
+      .eq('id', id)
+      .is('confirmado_em', null)
+      .is('descartado_em', null)
+      .select('id');
+    if (error) throw ehRede(error) ? new ErroRede() : new ErroRemoto(error.message);
+    return (data ?? []).length === 1;
+  }
+  async clientesAgente(): Promise<ClienteAgente[]> {
+    const sb = await this.cliente();
+    const { data, error } = await sb
+      .from('agente_clientes')
+      .select('id, client_id, nome, autorizado_em')
+      .is('revogado_em', null)
+      .is('excluido_em', null)
+      .order('autorizado_em', { ascending: false });
+    if (error) throw ehRede(error) ? new ErroRede() : new ErroRemoto(error.message);
+    return (data ?? []).map((c) => ({
+      id: String(c.id),
+      clientId: String(c.client_id),
+      nome: String(c.nome),
+      autorizadoEm: String(c.autorizado_em),
+    }));
+  }
+  async revogarClienteAgente(c: ClienteAgente): Promise<void> {
+    const sb = await this.cliente();
+    const g = await sb.auth.oauth.revokeGrant({ clientId: c.clientId });
+    // Sem consentimento guardado no Supabase (já revogado) não é erro: segue para tirar da lista
+    if (g.error && !/not.?found/i.test(g.error.message))
+      throw new ErroRemoto('Não foi possível revogar no Supabase. Tente de novo.');
+    const agora = new Date().toISOString();
+    const r = await sb
+      .from('agente_clientes')
+      .update({ revogado_em: agora, atualizado_em: agora })
+      .eq('id', c.id);
+    if (r.error) throw ehRede(r.error) ? new ErroRede() : new ErroRemoto(r.error.message);
+  }
+  async pedidoOAuth(autorizacaoId: string): Promise<PedidoOAuth> {
+    const sb = await this.cliente();
+    const { data, error } = await sb.auth.oauth.getAuthorizationDetails(autorizacaoId);
+    if (error || !data)
+      throw new ErroRemoto('Pedido não encontrado ou vencido. Volte ao Claude e tente conectar de novo.');
+    if ('authorization_id' in data)
+      return {
+        tipo: 'pedido',
+        clienteId: data.client.id,
+        clienteNome: data.client.name,
+        redirectUri: data.redirect_uri,
+      };
+    return { tipo: 'pronto', redirectUrl: data.redirect_url };
+  }
+  async aprovarOAuth(autorizacaoId: string, cliente: { clienteId: string; nome: string }): Promise<string> {
+    const sb = await this.cliente();
+    // "Já está na lista" (índice único do cliente ativo) não é erro
+    const lista = await sb
+      .from('agente_clientes')
+      .insert({ client_id: cliente.clienteId, nome: cliente.nome.slice(0, 80) });
+    if (lista.error && lista.error.code !== '23505')
+      throw new ErroRemoto('Não foi possível registrar o cliente. Tente de novo.');
+    const { data, error } = await sb.auth.oauth.approveAuthorization(autorizacaoId, {
+      skipBrowserRedirect: true,
+    });
+    if (error || !data)
+      throw new ErroRemoto('Não foi possível concluir a autorização. Volte ao Claude e tente de novo.');
+    return data.redirect_url;
+  }
+  async negarOAuth(autorizacaoId: string): Promise<string | null> {
+    const sb = await this.cliente();
+    const { data } = await sb.auth.oauth.denyAuthorization(autorizacaoId, { skipBrowserRedirect: true });
+    return data?.redirect_url ?? null;
   }
 }
 

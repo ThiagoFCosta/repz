@@ -221,6 +221,30 @@ V0 Fase 0 ─► V1 Base ─► V2 Sync ─► V3 Treino+ ─► V4 Motor v2 ─
 5. Testes: ferramentas com banco falso; grafo de imports; todas as tabelas com `agente_trava`; RLS do conector (token do Thiago não lê o irmão); confirmar duas vezes grava uma vez; rascunho expirado.
 6. Roteiro para o Thiago conectar o Claude e criar as rotinas agendadas (revisão semanal, lembrete de medidas).
 
+**Feito no V7 (28/11/2026)**
+- `src/dominio/agente/`: leitores das linhas do banco, `contexto` e instruções em pt-BR, as 11 ferramentas de leitura
+  (mesmas contas do app: motor v2, prontidão, corpo, dieta, histórico), `preparar_*` com prévia em uma linha,
+  validação nas faixas do banco, `montarLinhas` (a mesma para o chat e para o app), reserva/confirmar/descartar com
+  desfazer, avisos (sem repetir não lidos), comentários com versões, execuções das rotinas, portão (60/min, cliente
+  aprovado pelo dono do token) e regra do consentimento. D57-D61.
+- `supabase/functions/agente-mcp/index.ts` no padrão do Prisma (OAuth protected resource + `withSupabase`, sem
+  chave de serviço): **publicada** no projeto `repz` (401 com `WWW-Authenticate` e descoberta conferidos; token do app
+  sem `client_id` recebe 403). Ferramentas do V8 fora (D61).
+- Migração `v7_conector`: a reserva do rascunho vence o last-write-wins (D60, achado pelo teste de RLS), aplicada.
+- App: Dexie v7 (avisos, comentários, execuções, D59); avisos no Início (lidos/não lidos); comentário do coach no fim
+  do treino e no Histórico; aviso "Plano novo para revisar" → `/coach/rascunho/<id>` com Confirmar/Descartar;
+  tela **Coach** (revisão da semana, avisos, comentários, rotinas; auditoria "em breve"), sob demanda;
+  `/oauth/consentir` fora da moldura e carregada à parte; Perfil → **Agente do Claude** (endereço, clientes,
+  Revogar). JS inicial 170,7 KB gzip.
+- Testes: `tests/agente/` (ferramentas com banco falso, confirmar duas vezes grava uma vez, dois "sim" ao mesmo tempo,
+  rascunho vencido/descartado, falha no meio, travas em todas as tabelas, grafo de imports da função),
+  `tests/dados/agente.test.ts` (o que o agente grava chega ao aparelho; confirmar pelo app), `tests/rls/conector.test.ts`
+  (A × B: clientes, rascunhos, reserva, avisos), E2E `coach.spec.ts` (aviso → revisar → confirmar; consentimento;
+  Revogar; comentário no Histórico) com axe e alvos ≥ 44 px. 421 unitários e 31 E2E verdes.
+- Falta, no projeto real (painel do Thiago): ligar o **OAuth 2.1 Server** (Authentication → OAuth Server, caminho de
+  autorização `/oauth/consentir`, registro dinâmico de clientes) e publicar o app na Netlify (a tela de consentimento
+  mora no app). Roteiro em `docs/v2/VALIDACAO.md`, seção V7.
+
 **Aceite**
 - [ ] Claude conectado lê o `contexto`, grava um aviso e importa um plano de treino com prévia e "sim".
 - [ ] Um peso extraído de print entra só depois da confirmação.

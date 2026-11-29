@@ -290,7 +290,7 @@ Referência: `referencia/dieta/substituicoes.js`.
 
 ## 12. Design system e telas
 
-> **Atualizado pela D57 (29/11/2026):** a identidade visual passou a ser o design system **REPZ** (`DESIGN.md`, `design-system/`): tema único escuro, laranja `flame`, card "Hoje" no gradiente da marca. Onde este texto fala em Prisma, lime/forest ou tema do sistema, vale o REPZ; navegação e telas continuam como abaixo.
+> **Atualizado pela D62 (29/11/2026):** a identidade visual passou a ser o design system **REPZ** (`DESIGN.md`, `design-system/`): tema único escuro, laranja `flame`, card "Hoje" no gradiente da marca. Onde este texto fala em Prisma, lime/forest ou tema do sistema, vale o REPZ; navegação e telas continuam como abaixo.
 
 - **Copie `design-system/` e `DESIGN.md` do Prisma** para o repz, mantendo tokens, fontes (Urbanist, Plus Jakarta Sans, Space Grotesk), componentes e o lint de aderência. Troque a **marca** (nome Repz e um logo próprio, provisório); a paleta lime/forest fica.
 - **Tema:** segue o sistema, como no Prisma. Mostre o treino em andamento no tema escuro no mockup, mas sem forçar.

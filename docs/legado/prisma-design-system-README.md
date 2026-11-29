@@ -1,4 +1,4 @@
-> **Legado (D57, 29/11/2026).** README da biblioteca Prisma (o mapa atual é `design-system/README.md`). Guardado sem
+> **Legado (D62, 29/11/2026).** README da biblioteca Prisma (o mapa atual é `design-system/README.md`). Guardado sem
 > alterações para consulta; os caminhos citados aqui não existem mais.
 
 # design-system — biblioteca Prisma

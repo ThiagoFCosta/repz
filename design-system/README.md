@@ -4,7 +4,7 @@ Biblioteca de UI do Repz. Contrato visual e fonte da verdade dos tokens: [`../DE
 Vitrine viva com todos os componentes e estados: rota **`/design-system`** (`npm run dev`, só no build de desenvolvimento).
 
 Origem: export do Claude Design "REPZ" (pasta `REPZ-design-system`, extraída de `REPZ-design-system.zip` e removida após a
-triagem — D57), portado para React 18 + TypeScript strict + Tailwind v4. Substitui o design system do Prisma que o app usava
+triagem — D62), portado para React 18 + TypeScript strict + Tailwind v4. Substitui o design system do Prisma que o app usava
 desde a v2; o que veio de onde está em "Origem" no fim deste arquivo. Tema único: escuro.
 
 ## Mapa

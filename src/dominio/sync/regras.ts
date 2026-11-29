@@ -15,6 +15,10 @@ export const ORDEM_ENVIO = [
   'alimentos_alias',
   'planos_alimentares',
   'preferencias',
+  // V7: o que o agente grava (o app só marca aviso como lido)
+  'avisos',
+  'comentarios_agente',
+  'execucoes_rotina',
 ] as const;
 export type TabelaRemota = (typeof ORDEM_ENVIO)[number];
 
