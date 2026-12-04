@@ -109,13 +109,15 @@ export class SupabaseRemoto implements Remoto {
 
   async ativarPlano(id: string | null, em: string, tabela = 'planos_treino'): Promise<void> {
     const sb = await this.cliente();
-    let q = sb.from(tabela).update({ ativo: false, atualizado_em: em }).eq('ativo', true);
-    if (id) q = q.neq('id', id);
-    const a = await q;
+    if (id) {
+      // D65: pela RPC a ativação vence o last-write-wins (antes, um update com `em` mais velho que a linha era
+      // ignorado sem erro e o servidor ficava sem plano ativo)
+      const r = await sb.rpc('ativar_plano', { p_tabela: tabela, p_id: id, p_continuidade: null });
+      if (r.error) throw ehRede(r.error) ? new ErroRede() : new ErroRemoto(r.error.message);
+      return;
+    }
+    const a = await sb.from(tabela).update({ ativo: false, atualizado_em: em }).eq('ativo', true);
     if (a.error) throw ehRede(a.error) ? new ErroRede() : new ErroRemoto(a.error.message);
-    if (!id) return;
-    const b = await sb.from(tabela).update({ ativo: true, atualizado_em: em }).eq('id', id);
-    if (b.error) throw ehRede(b.error) ? new ErroRede() : new ErroRemoto(b.error.message);
   }
 
   // ---- Conector do Claude (ARCHITECTURE 11) ----

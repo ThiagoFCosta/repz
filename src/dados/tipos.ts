@@ -3,6 +3,7 @@
 import type { ISODate, ISODateTime } from '../dominio/datas';
 import type { CardioPrescrito, ExercicioImportado, Fase, Mensagem, Progressao } from '../dominio/tipos';
 import type { EstadoTreino } from '../dominio/treino/maquina';
+import type { ModoCarga } from '../dominio/treino/carga';
 import type { MedicaoBio, MedicaoFita, Pesagem } from '../dominio/corpo/corpo';
 import type { EstruturaPlanoAlimentar } from '../dominio/dieta/plano';
 export type { RegistroSugestao } from '../dominio/motor/snapshot';
@@ -16,6 +17,7 @@ export interface SessaoTemplate {
   nome: string;
   dia: number | null;
   itens: ExercicioPrescrito[];
+  opcional?: boolean; // D63: fora da rotação e da meta da semana
 }
 
 export interface Plano {
@@ -153,6 +155,9 @@ export interface ConfigExercicio {
   incrementoKg: number | null; // null = padrão (halter 2 kg, senão 2,5 kg)
   foco: boolean | null; // null = o que veio do plano
   apelidoDe: string | null; // esta chave é a mesma que outra
+  // D66: como a carga é lançada; ausente/null = pelo nome (graviton → assistido, halter → por halter, resto total).
+  // Opcional para os backups da v1 continuarem válidos.
+  modoCarga?: ModoCarga | null;
 }
 
 export interface Preferencias {

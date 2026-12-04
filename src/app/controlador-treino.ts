@@ -5,7 +5,7 @@
 import { computed, signal } from './sinal';
 import { agoraISO, hojeLocal } from '../dominio/datas';
 import { prescricao, type Prescricao } from '../dominio/periodizacao/prescricao';
-import { incrementoPadrao } from '../dominio/progressao/incremento';
+import { incrementoDoModo, paraEscalaDeProgresso, pesoNaData, type ModoCarga } from '../dominio/treino/carga';
 import type { TreinoHistorico } from '../dominio/progressao/motor';
 import { sugerirV2, type SugestaoV2 } from '../dominio/motor/sugerir';
 import { criarRegistro, fecharRegistro } from '../dominio/motor/snapshot';
@@ -26,6 +26,7 @@ import { preencher, type Preenchimento } from '../dominio/treino/preenchimento';
 import { comTreinoAtual, recorde, type Recorde } from '../dominio/treino/resumo';
 import { novoId } from '../dados/db';
 import { historicoDaChave, treinosConcluidos, type HistoricoVariante } from '../dados/historico-repo';
+import { modoDaChave } from '../dados/repos/config';
 import { criarTreino, persistirTransicao, seriesDoTreino, type Transicao } from '../dados/repos/treinos';
 import type { ExercicioPrescrito, Plano, SerieRealizada, SessaoTemplate, Treino } from '../dados/tipos';
 import { agendarDescanso, cancelarDescanso, prepararAudio } from './descanso';
@@ -34,6 +35,7 @@ import {
   configs,
   db,
   hoje,
+  pesos,
   planoAtivo,
   preferencias,
   recarregar,
@@ -49,6 +51,7 @@ export interface ItemContexto {
   ex: ExercicioPrescrito;
   presc: Prescricao;
   incremento: number[]; // por variante
+  modo: ModoCarga[]; // por variante (D66)
   historico: HistoricoVariante[]; // por variante
 }
 
@@ -93,13 +96,25 @@ async function montarContexto(
     sessao.itens.map(async (ex) => ({
       ex,
       presc: prescricaoDaSemana(plano, ex, semana),
-      incremento: ex.chaves.map(
-        (k, v) => configs.value.get(k)?.incrementoKg ?? incrementoPadrao(ex.variantes[v]!),
-      ),
+      ...incrementosEModos(ex),
       historico: await Promise.all(ex.chaves.map((k) => historicoDaChave(db, configs.value, k, concluidos))),
     })),
   );
 }
+
+// Salto e modo de carga por variante (D66): o salto do usuário, senão o padrão do modo
+export function incrementosEModos(ex: ExercicioPrescrito): { incremento: number[]; modo: ModoCarga[] } {
+  const modo = ex.chaves.map((k, v) => modoDaChave(configs.value, k, ex.variantes[v]!));
+  return {
+    modo,
+    incremento: ex.chaves.map(
+      (k, v) => configs.value.get(k)?.incrementoKg ?? incrementoDoModo(modo[v]!, ex.variantes[v]!),
+    ),
+  };
+}
+
+// Peso corporal de hoje para o assistido (null sem pesagem: o motor usa a referência)
+export const pesoCorporalHoje = () => pesoNaData(pesos.value, hoje.value);
 
 // Variante padrão (D3): a última usada; com uma só, ela; sem histórico em nenhuma, o usuário escolhe
 function varianteInicial(ctx: ItemContexto): number | null {
@@ -140,6 +155,8 @@ export function sugestaoDoItem(
     estagnadoSemanas: planoAtivo.value?.progressao.estagnado ?? 3,
     prontidaoHoje: paraHoje ? prontidaoHoje.value : null,
     avisoDescanso: paraHoje,
+    modo: ctx.modo[variante],
+    pesoCorporal: pesoCorporalHoje(),
   });
 }
 
@@ -166,6 +183,8 @@ async function registrarSugestoes(a: TreinoAtivo): Promise<void> {
           nome: ctx.ex.variantes[v],
           estagnadoSemanas: planoAtivo.value?.progressao.estagnado ?? 3,
           prontidaoHoje: prontidao,
+          modo: ctx.modo[v],
+          pesoCorporal: pesoCorporalHoje(),
         }),
         historico: comProntidao(historico),
         presc: ctx.presc,
@@ -225,6 +244,7 @@ export interface CartaoProximo {
   series: SerieRealizada[]; // de trabalho, neste treino
   sugestao: SugestaoV2; // com este treino no histórico: o que vale para o próximo
   recorde: Recorde | null;
+  assistido: boolean; // o recorde vem em carga efetiva
 }
 
 // Um cartão por exercício feito (por variante, se o usuário trocou no meio), na ordem da sessão
@@ -235,6 +255,10 @@ export function cartoesDoFim(a: TreinoAtivo): CartaoProximo[] {
       if (!series.length) return [];
       const antes = ctx.historico[variante]?.treinos ?? [];
       const hojeSeries = series.map((s) => ({ kg: s.kg, reps: s.reps, rir: s.rir }));
+      // Assistido (D66): recorde na carga efetiva (menos contrapeso = mais forte)
+      const modo = ctx.modo[variante] ?? 'total';
+      const peso = pesoCorporalHoje();
+      const ef = <S extends { kg: number }>(xs: readonly S[]) => paraEscalaDeProgresso(xs, modo, peso);
       return [
         {
           item,
@@ -247,7 +271,12 @@ export function cartoesDoFim(a: TreinoAtivo): CartaoProximo[] {
             comTreinoAtual(antes, a.treino.data, hojeSeries),
             false,
           ),
-          recorde: recorde(hojeSeries, antes, ctx.presc),
+          recorde: recorde(
+            ef(hojeSeries),
+            antes.map((t) => ({ ...t, series: ef(t.series) })),
+            ctx.presc,
+          ),
+          assistido: modo === 'assistido',
         },
       ];
     }),

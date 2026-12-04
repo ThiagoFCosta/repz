@@ -247,8 +247,12 @@ export function parse(texto: string): ResultadoParse {
       }
 
       case 'SESSAO': {
-        const dia = campos[1] ? DIAS[semAcento(campos[1]).toLowerCase().slice(0, 3)] : undefined;
+        // "| opcional" (D63) pode vir com ou sem o dia, em qualquer ordem depois do nome
+        const resto = campos.slice(1).map((c) => semAcento(c).toLowerCase().trim());
+        const txtDia = resto.find((c) => c && c !== 'opcional');
+        const dia = txtDia ? DIAS[txtDia.slice(0, 3)] : undefined;
         sessao = { nome: campos[0] ?? '', dia: dia ?? null, itens: [] };
+        if (resto.includes('opcional')) sessao.opcional = true;
         if (!campos[0]) err('SESSAO sem nome');
         plano.sessoes.push(sessao);
         break;
@@ -335,6 +339,11 @@ function validarFinal(
   avisos: Mensagem[],
 ): void {
   if (!plano.sessoes.length) erros.push({ linha: 0, msg: 'Nenhuma SESSAO encontrada' });
+  else if (plano.sessoes.every((s) => s.opcional))
+    erros.push({
+      linha: 0,
+      msg: 'Todas as sessões estão marcadas como opcional: a rotação precisa de pelo menos uma',
+    });
   for (const s of plano.sessoes) {
     if (!s.itens.length) erros.push({ linha: 0, msg: `Sessão "${s.nome}" sem exercícios` });
     // Bi-sets: o descanso informado em qualquer linha vale para o grupo; grupo de 1 é aviso

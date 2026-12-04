@@ -9,6 +9,7 @@ import { formatarDecimal, lerDecimal } from '../../../dominio/numeros';
 import { volume } from '../../../dominio/treino/resumo';
 import type { CardioRealizado, SerieRealizada, Treino } from '../../../dados/tipos';
 import { cardios, configs, mostrarAviso, planoAtivo } from '../../../app/estado';
+import { fatorDaSerie } from '../../../dados/repos/config';
 import {
   carregarTreino,
   editarSerie,
@@ -236,7 +237,13 @@ export function DetalheTreino({ id }: { id: string }) {
     grupos.set(k, [...(grupos.get(k) ?? []), s]);
   }
   const trabalho = series.filter((s) => !s.aquecimento);
-  const vol = volume(trabalho.map((s) => ({ ...s, porTempo: porTempo.has(s.exercicioPrescritoId) })));
+  const vol = volume(
+    trabalho.map((s) => ({
+      ...s,
+      porTempo: porTempo.has(s.exercicioPrescritoId),
+      fator: fatorDaSerie(configs.value, s),
+    })),
+  );
   const nota = (exId: string) => t.notas[exId];
 
   const confirmarExclusao = async () => {

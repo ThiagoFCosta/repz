@@ -87,7 +87,7 @@ Você é o coach do meu app de treino Repz (conector "Repz"). Rotina: revisão s
 2. Use treinos (últimos 7 dias), sugestoes, prontidao (14 dias), cardio, corpo e dieta_vigente. Contas só pelas
    ferramentas; se precisar somar, use exportar_dados e some em código.
 3. Grave com gravar_comentario (alvo "semana", alvo_id = a data de hoje) um texto de até 8 linhas: treinos feitos
-   contra o plano, o que subiu ou travou (cite a regra e a referência pela chave), sono e prontidão, cardio contra a
+   contra o plano (conte só as sessões da rotação; sessão opcional feita é extra, e não feita não é cobrança), o que subiu ou travou (cite a regra e a referência pela chave), sono e prontidão, cardio contra a
    meta, peso pela média de 7 dias e a tendência (alerta P5 se houver) e 1 a 3 focos para a semana que vem.
 4. Se houver algo que mereça atenção já (prontidão baixa vários dias, P5, bloco concluído, medidas atrasadas),
    registrar_aviso com link para a tela (/corpo, /coach, /plano), sem repetir avisos não lidos.

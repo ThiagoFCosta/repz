@@ -3,9 +3,26 @@
 import { signal } from './sinal';
 import { agoraISO } from '../dominio/datas';
 import { parse, type ResultadoParse } from '../dominio/formato/parser';
-import { salvarPlano, TreinoEmAndamentoError } from '../dados/repos/planos';
+import { continuidadeDoPlano, montarPlano, salvarPlano, TreinoEmAndamentoError } from '../dados/repos/planos';
+import type { Continuidade } from '../dominio/treino/continuidade';
 import { extrairTextoPdf } from '../pdf/extrair';
-import { db, mostrarAviso, recarregar } from './estado';
+import { db, hoje, mostrarAviso, recarregar } from './estado';
+
+// Prévia da continuidade (D64) para a revisão: quais treinos já feitos passam para o plano novo com este início
+export async function previaContinuidade(inicioBloco: string | null): Promise<Continuidade | null> {
+  const r = importacao.value?.resultado;
+  if (!r?.plano) return null;
+  const plano = montarPlano({
+    importado: r.plano,
+    inicioBloco,
+    textoOriginal: '',
+    arquivoNome: null,
+    avisos: [],
+    vinculos: {},
+    importadoEm: '',
+  });
+  return continuidadeDoPlano(db, plano, hoje.value);
+}
 
 export interface Importacao {
   etapa: 'lendo' | 'pronto';
@@ -68,6 +85,7 @@ export async function salvarRevisao(
       avisos: r.avisos,
       vinculos,
       importadoEm: agoraISO(new Date()),
+      hoje: hoje.value,
     });
   } catch (e) {
     if (e instanceof TreinoEmAndamentoError) return e.message;

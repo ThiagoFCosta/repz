@@ -243,6 +243,7 @@ O banco guarda **fatos**. Os derivados (médias, tendências, totais, substitui�
 | `gerar_codigo_plano(plano_id)` | cria o código curto (8 caracteres, base32 sem ambíguos), válido por 7 dias, de uso único |
 | `resgatar_plano(codigo)` | valida (existe, não expirou, não usado, não é do próprio usuário), copia o documento do plano para a conta de quem chamou com **ids novos**, `inicio_bloco` nulo, `ativo = false`, `origem = 'compartilhado'`; não copia histórico, foco, saltos nem config |
 | `confirmar_rascunho_reservar(id)` | marca `confirmado_em` só se ainda pendente e não expirado (um "sim" repetido não grava duas vezes) |
+| `ativar_plano(tabela, id, continuidade)` | `security invoker`: desativa os outros planos e ativa este com `atualizado_em = greatest(…, now())` (D65); com continuidade (D64), passa os treinos concluídos do plano anterior para o novo na mesma transação |
 | `excluir_conta()` | apaga todos os dados do usuário e a conta (padrão `fase9d_excluir_conta` do Prisma) |
 
 ### 7.5 Edge Functions

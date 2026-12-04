@@ -13,6 +13,7 @@ import {
   type TreinoDoExercicio,
 } from '../../../dominio/historico';
 import { formatarDecimal } from '../../../dominio/numeros';
+import { PESO_REFERENCIA_KG } from '../../../dominio/treino/carga';
 import { semAcento } from '../../../dominio/formato/normalizar';
 import type { ExercicioComHistorico, HistoricoExercicio } from '../../../dados/historico-repo';
 import { cardios, configs, planoAtivo, planos } from '../../../app/estado';
@@ -191,6 +192,14 @@ function VisaoExercicio({ chave }: { chave?: string }) {
           {h && (
             <>
               <Kpis h={h} />
+              {h.assistido && !h.porTempo && (
+                <p className="muted pequeno">
+                  Exercício assistido: os valores são a carga efetiva (peso corporal − contrapeso), então
+                  menos contrapeso aparece como progresso.
+                  {h.semPeso &&
+                    ` Sem pesagem registrada, o app usa ${PESO_REFERENCIA_KG} kg de referência: registre seu peso em Corpo para os valores reais.`}
+                </p>
+              )}
               <h2 className="secao">{h.porTempo ? 'Melhor tempo por semana' : '1RM estimado por semana'}</h2>
               <Grafico
                 pontos={melhorPorSemana(h.treinos, h.porTempo)}

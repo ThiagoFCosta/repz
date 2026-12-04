@@ -234,19 +234,15 @@ Deno.serve(
         async excluir(tabela, id, agora) {
           await supabase.from(tabela).update({ excluido_em: agora, atualizado_em: agora }).eq('id', id);
         },
-        async ativar(tabela, id, agora) {
-          const a = await supabase
-            .from(tabela)
-            .update({ ativo: false, atualizado_em: agora })
-            .eq('ativo', true)
-            .neq('id', id);
-          if (a.error) throw new Error('ativar');
-          const b = await supabase
-            .from(tabela)
-            .update({ ativo: true, atualizado_em: agora })
-            .eq('id', id)
-            .select('id');
-          if (b.error || (b.data ?? []).length !== 1) throw new Error('ativar');
+        // RPC ativar_plano (D65): ativação e continuidade (D64) numa transação só, sem perder para o
+        // last-write-wins. Se falhar, nada mudou nos treinos.
+        async ativar(tabela, id, _agora, continuidade) {
+          const { error } = await supabase.rpc('ativar_plano', {
+            p_tabela: tabela,
+            p_id: id,
+            p_continuidade: continuidade ?? null,
+          });
+          if (error) throw new Error('ativar');
         },
         async registrarAviso(a) {
           const agora = agoraISO();
@@ -416,7 +412,10 @@ Deno.serve(
               description:
                 'O motor de carga v2 do app (↑ = ↓ !) para a próxima sessão da rotação (ou a pedida), com a prontidão de hoje, a regra que decidiu e as referências; mais o desfecho das últimas sugestões (aceita/editada/ignorada).',
               inputSchema: z.object({
-                sessao: z.string().optional().describe('Nome da sessão; padrão: a próxima da rotação'),
+                sessao: z
+                  .string()
+                  .optional()
+                  .describe('Nome da sessão; padrão: a próxima da rotação (a opcional só pelo nome)'),
               }),
               annotations: SO_LEITURA,
             },
@@ -595,7 +594,7 @@ Deno.serve(
             {
               title: 'Preparar plano de treino',
               description:
-                'Prévia de um plano de treino no formato TREINO v1 (o mesmo do PDF: #TREINO-INICIO … #TREINO-FIM), lido pelo mesmo parser da importação. O novo plano vira o ativo; o histórico continua. NÃO grava: devolve rascunho_id e a prévia.',
+                'Prévia de um plano de treino no formato TREINO v1 (o mesmo do PDF: #TREINO-INICIO … #TREINO-FIM), lido pelo mesmo parser da importação. "SESSAO: nome [| dia] | opcional" marca uma sessão fora da rotação e da meta da semana. O novo plano vira o ativo; o histórico continua, e os treinos já feitos desde o início do bloco (até hoje) passam para o plano novo, com séries e anotações. Para começar o bloco nesta semana, passe inicio_bloco com a segunda-feira. NÃO grava: devolve rascunho_id e a prévia.',
               inputSchema: z.object({
                 texto: z.string().min(20).max(60_000).describe('Bloco TREINO v1 completo'),
                 inicio_bloco: data.optional().describe('Início do bloco (padrão: a próxima segunda)'),

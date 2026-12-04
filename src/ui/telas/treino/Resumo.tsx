@@ -13,12 +13,17 @@ import {
   type TreinoAtivo,
 } from '../../../app/controlador-treino';
 import { navegar } from '../../../app/roteador';
+import { configs } from '../../../app/estado';
+import { fatorDaSerie } from '../../../dados/repos/config';
 import { atualizacaoDisponivel } from '../../../app/pwa';
 import { ComentarioCoach } from '../../componentes/ComentarioCoach';
 import { duracaoTxt, ICONE_CARTAO, seriesTxt } from './formatos';
 
-function recordeTxt(r: Recorde): string {
+function recordeTxt(r: Recorde, assistido: boolean): string {
   if (r.tipo === 'tempo') return `Recorde: ${r.valor} s (antes ${r.anterior} s)`;
+  // Assistido (D66): a carga é a efetiva (peso corporal − contrapeso)
+  if (assistido)
+    return `Recorde: menos contrapeso, carga efetiva ${formatarDecimal(r.serie.kg)} kg × ${r.serie.reps}`;
   const serie = `${formatarDecimal(r.serie.kg)} × ${r.serie.reps}`;
   return r.tipo === 'e1rm'
     ? `Recorde: 1RM estimado ${formatarDecimal(r.valor)} kg (${serie})`
@@ -54,7 +59,13 @@ export function Resumo({ a }: { a: TreinoAtivo }) {
   const [ocupado, setOcupado] = useState(false);
   const porTempo = new Set(a.itens.filter((c) => c.presc.porTempo).map((c) => c.ex.id));
   const trabalho = a.series.filter((s) => !s.aquecimento);
-  const vol = volume(trabalho.map((s) => ({ ...s, porTempo: porTempo.has(s.exercicioPrescritoId) })));
+  const vol = volume(
+    trabalho.map((s) => ({
+      ...s,
+      porTempo: porTempo.has(s.exercicioPrescritoId),
+      fator: fatorDaSerie(configs.value, s),
+    })),
+  );
   const pendentes = a.estado.itens.some((_, i) => !concluido(a.estado, i));
   const fim = Date.parse(a.treino.atualizadoEm);
   const cartoes = cartoesDoFim(a);
@@ -101,7 +112,7 @@ export function Resumo({ a }: { a: TreinoAtivo }) {
             {recordes.map((c) => (
               <li key={`${c.item}-${c.variante}`}>
                 <span>{a.itens[c.item]!.ex.variantes[c.variante]}</span>
-                <span className="recorde numero pequeno">{recordeTxt(c.recorde!)}</span>
+                <span className="recorde numero pequeno">{recordeTxt(c.recorde!, c.assistido)}</span>
               </li>
             ))}
           </ul>

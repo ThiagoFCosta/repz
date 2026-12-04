@@ -18,9 +18,14 @@ export async function chavesComHistorico(db: RepzDb): Promise<Map<string, string
   return chaves;
 }
 
-// Último treino concluído do plano (para a rotação de sessões)
+// Treinos concluídos do plano (a rotação usa o último da rotação: dominio/rotacao.ts, ultimaDaRotacao)
+export async function concluidosDoPlano(db: RepzDb, planoId: string): Promise<Treino[]> {
+  return db.treinos.where('[planoId+status]').equals([planoId, 'concluido']).toArray();
+}
+
+// Último treino concluído do plano, de qualquer sessão
 export async function ultimoConcluido(db: RepzDb, planoId: string): Promise<Treino | null> {
-  const ts = await db.treinos.where('[planoId+status]').equals([planoId, 'concluido']).toArray();
+  const ts = await concluidosDoPlano(db, planoId);
   return ts.reduce<Treino | null>((a, t) => (!a || t.inicio > a.inicio ? t : a), null);
 }
 

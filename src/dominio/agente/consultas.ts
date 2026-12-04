@@ -1,6 +1,7 @@
 // Ferramentas de leitura do conector (ARCHITECTURE 11.3). Cada uma devolve o texto para o Claude e os dados
 // estruturados; nenhuma grava. As contas são as do app (D44).
 
+import { PESO_REFERENCIA_KG, UNIDADE_MODO } from '../treino/carga.ts';
 import { dataBR, inicioDaSemana, somarDias, type ISODate } from '../datas.ts';
 import { formatarDecimal } from '../numeros.ts';
 import { cardioPorSemana, progressoDaSemana } from '../cardio.ts';
@@ -119,6 +120,7 @@ export const TABELAS_HISTORICO: readonly TabelaDeLeitura[] = [
   'series',
   'planos_treino',
   'config_exercicio',
+  'medicoes_peso',
 ];
 
 export function historicoExercicio(b: Brutos, a: { exercicio: string }): Resposta {
@@ -143,13 +145,18 @@ export function historicoExercicio(b: Brutos, a: { exercicio: string }): Respost
       parecidos.map(([, n]) => n),
     );
   const [chave, nome] = parecidos[0]!;
-  const { treinos, porTempo } = treinosDoExercicio(b, planosTreino(b), chave);
+  const { treinos, porTempo, assistido } = treinosDoExercicio(b, planosTreino(b), chave);
   const semanas = melhorPorSemana(treinos, porTempo);
   const melhor = melhorSerie(treinos, porTempo);
   const v = variacao8Semanas(semanas);
   const unidade = porTempo ? 's' : 'kg (1RM estimado)';
   const texto = [
     `${nome}: ${treinos.length} treino(s) concluído(s)`,
+    ...(assistido && !porTempo
+      ? [
+          `Assistido (graviton): cargas em carga efetiva = peso corporal − contrapeso (menos contrapeso = progresso)${(b.medicoes_peso ?? []).length ? '' : `; sem pesagem, peso de referência ${PESO_REFERENCIA_KG} kg`}.`,
+        ]
+      : []),
     melhor
       ? `Melhor série: ${serieTxt(melhor)} em ${dataBR(melhor.data)} (${formatarDecimal(melhor.valor)} ${unidade})`
       : 'Sem séries de trabalho.',
@@ -166,7 +173,10 @@ export function historicoExercicio(b: Brutos, a: { exercicio: string }): Respost
         .map((t) => `${dataBR(t.data, true)} ${t.series.map(serieTxt).join(', ')}`)
         .join(' | '),
   ].join('\n');
-  return { texto, dados: { chave, nome, porTempo, melhor, variacao8Semanas: v, semanas, treinos } };
+  return {
+    texto,
+    dados: { chave, nome, porTempo, assistido, melhor, variacao8Semanas: v, semanas, treinos },
+  };
 }
 
 // ---- sugestões do motor ----
@@ -178,6 +188,7 @@ export const TABELAS_SUGESTOES: readonly TabelaDeLeitura[] = [
   'checkins',
   'config_exercicio',
   'sugestoes',
+  'medicoes_peso', // assistido (D66): carga efetiva = peso corporal − contrapeso
 ];
 
 const SETA = { aumentar: '↑', manter: '=', reduzir: '↓', calibrar: '!' } as const;
@@ -200,10 +211,10 @@ export function sugestoes(b: Brutos, hoje: ISODate, a: { sessao?: string }): Res
     .sort((x, y) => y.criadoEm.localeCompare(x.criadoEm))
     .slice(0, 15);
   const texto = [
-    `Sugestões para ${sessao.nome} hoje (${dataBR(hoje)})${r.semana.rotulo ? ` · ${r.semana.rotulo}` : ''}${r.prontidao.baixa ? ` · prontidão BAIXA: ${r.prontidao.motivos.join('; ')}` : ''}:`,
+    `Sugestões para ${sessao.nome}${sessao.opcional ? ' (sessão opcional, fora da rotação)' : ''} hoje (${dataBR(hoje)})${r.semana.rotulo ? ` · ${r.semana.rotulo}` : ''}${r.prontidao.baixa ? ` · prontidão BAIXA: ${r.prontidao.motivos.join('; ')}` : ''}:`,
     ...r.itens.map(
       (i) =>
-        `- ${SETA[i.sugestao.acao]} ${i.variante}: ${kg(i.sugestao.carga)} · ${i.presc.series}×${i.presc.reps.min}-${i.presc.reps.max}${i.presc.porTempo ? ' s' : ''} RIR ${i.presc.rir.min}-${i.presc.rir.max} · ${i.sugestao.motivo} [regra ${i.sugestao.regra}${REFERENCIAS_DA_REGRA[i.sugestao.regra] ? `; ref. ${REFERENCIAS_DA_REGRA[i.sugestao.regra]!.join(', ')}` : ''}]${i.sugestao.alertas.length ? ` ! ${i.sugestao.alertas.join(' ')}` : ''}`,
+        `- ${SETA[i.sugestao.acao]} ${i.variante}: ${i.sugestao.carga == null ? kg(null) : `${formatarDecimal(i.sugestao.carga)} ${UNIDADE_MODO[i.modo]}`} · ${i.presc.series}×${i.presc.reps.min}-${i.presc.reps.max}${i.presc.porTempo ? ' s' : ''} RIR ${i.presc.rir.min}-${i.presc.rir.max} · ${i.sugestao.motivo} [regra ${i.sugestao.regra}${REFERENCIAS_DA_REGRA[i.sugestao.regra] ? `; ref. ${REFERENCIAS_DA_REGRA[i.sugestao.regra]!.join(', ')}` : ''}]${i.sugestao.alertas.length ? ` ! ${i.sugestao.alertas.join(' ')}` : ''}`,
     ),
     log.length
       ? `Desfecho das últimas sugestões: ${log.map((x) => `${x.variante} ${x.acao} ${kg(x.carga)} → ${x.desfecho}${x.cargaUsada != null ? ` (${kg(x.cargaUsada)})` : ''}`).join(' · ')}`
@@ -213,11 +224,13 @@ export function sugestoes(b: Brutos, hoje: ISODate, a: { sessao?: string }): Res
     texto,
     dados: {
       sessao: sessao.nome,
+      opcional: !!sessao.opcional,
       semana: r.semana.rotulo,
       prontidao: r.prontidao,
       itens: r.itens.map((i) => ({
         exercicio: i.exercicio,
         variante: i.variante,
+        modoCarga: i.modo,
         acao: i.sugestao.acao,
         carga: i.sugestao.carga,
         repsSugeridas: i.sugestao.repsSugeridas,

@@ -42,6 +42,8 @@ export interface SessaoImportada {
   nome: string;
   dia: number | null; // 0 = domingo … 6 = sábado
   itens: ExercicioImportado[];
+  // D63: "| opcional" na linha SESSAO. Fora da rotação e da meta da semana; ausente nos planos antigos = false
+  opcional?: boolean;
 }
 
 export interface CardioPrescrito {

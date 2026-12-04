@@ -18,7 +18,7 @@ import {
   TABELAS_PREPARO,
 } from '../../src/dominio/agente/rascunhos';
 import { doRemoto, idCheckin } from '../../src/dados/mapa';
-import { BancoFalso, geradorDeIds, linhaDePlano, TEXTO_RAUL, USUARIO } from './banco-falso';
+import { BancoFalso, geradorDeIds, linhaDePlano, sessoesDe, TEXTO_RAUL, USUARIO } from './banco-falso';
 
 const HOJE = '2026-11-28';
 
@@ -335,4 +335,62 @@ describe('preparar_plano_alimentar', () => {
         'dias[1].refeicoes',
       ]);
   });
+});
+
+// D64: plano novo pelo conector traz os treinos já feitos no bloco (sem rollback que apague treino)
+describe('continuidade pelo conector', () => {
+  function semear(ativo: boolean) {
+    banco.semear('planos_treino', [linhaDePlano(TEXTO_RAUL, geradorDeIds('velho'), '2026-11-02', ativo)]);
+    const velho = banco.linhas('planos_treino')[0]!;
+    const s = sessoesDe(velho)[0]!;
+    const ex = s.itens[0]!;
+    banco.semear('treinos', [
+      {
+        id: 'feito',
+        plano_id: velho.id,
+        sessao_id: s.id,
+        sessao_nome: s.nome,
+        data: '2026-11-24',
+        inicio: '2026-11-24T10:00:00Z',
+        semana_bloco: 4,
+        status: 'concluido',
+        notas: { [ex.id]: 'banco na 3' },
+      },
+    ]);
+    banco.semear('series', [
+      { id: 's1', treino_id: 'feito', exercicio_prescrito_id: ex.id, kg: 80, reps: 10 },
+      { id: 's2', treino_id: 'feito', exercicio_prescrito_id: ex.id, kg: 82.5, reps: 8 },
+    ]);
+    return velho;
+  }
+
+  for (const ativo of [true, false])
+    it(`passa o treino para a semana 1 do plano novo (plano anterior ${ativo ? 'ativo' : 'sem ativo no servidor'})`, async () => {
+      const velho = semear(ativo);
+      const p = prepararPlanoTreino(
+        banco.brutos(TABELAS_PREPARO.plano_treino),
+        { texto: TEXTO_RAUL, inicio_bloco: '2026-11-23' },
+        HOJE,
+        gerarId,
+      );
+      if (!p.ok) throw new Error('preparo');
+      expect(p.rascunho.previa).toContain('traz 1 treino já feito desde 23/11 (24/11 Push) para a semana 1');
+      const g = await guardarRascunho(banco, p.rascunho, banco.agora);
+      await confirmarRascunho(banco, g.id, banco.agora, USUARIO);
+      const novo = banco.vivas('planos_treino').find((l) => l.ativo)!;
+      expect(novo.id).not.toBe(velho.id);
+      const s = sessoesDe(novo)[0]!;
+      const ex = s.itens[0]!;
+      expect(banco.t('treinos').get('feito')).toMatchObject({
+        plano_id: novo.id,
+        sessao_id: s.id,
+        semana_bloco: 1,
+        notas: { [ex.id]: 'banco na 3' },
+      });
+      expect(banco.vivas('series').map((x) => [x.exercicio_prescrito_id, x.kg])).toEqual([
+        [ex.id, 80],
+        [ex.id, 82.5],
+      ]);
+      expect(banco.vivas('treinos')).toHaveLength(1);
+    });
 });

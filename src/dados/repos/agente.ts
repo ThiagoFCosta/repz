@@ -8,6 +8,7 @@ import type { RepzDb } from '../db';
 import { doRemoto } from '../mapa';
 import type { AvisoLocal, ComentarioLocal } from '../tipos';
 import { gravarMeta } from './meta';
+import { aplicarContinuidade } from './planos';
 
 // Não lidos primeiro; dentro de cada grupo, do mais recente ao mais antigo
 export async function listarAvisos(db: RepzDb): Promise<AvisoLocal[]> {
@@ -64,9 +65,14 @@ export function bancoLocal(
       const g = gravados.get(`${tabela}|${id}`);
       if (g) await db.table(g.store).delete(g.id);
     },
-    async ativar(tabela, id) {
+    async ativar(tabela, id, _agora, continuidade) {
       const chave = META_ATIVO[tabela as keyof typeof META_ATIVO];
-      if (chave) await gravarMeta(db, chave, id);
+      if (!chave) return;
+      // D64: os treinos passam para o plano novo na mesma transação da ativação
+      await db.transaction('rw', [db.meta, db.treinos, db.series], async () => {
+        if (continuidade) await aplicarContinuidade(db, id, continuidade);
+        await gravarMeta(db, chave, id);
+      });
     },
     async marcarAvisoLido(chave, em) {
       await marcarAvisoLidoPorChave(db, chave, em);

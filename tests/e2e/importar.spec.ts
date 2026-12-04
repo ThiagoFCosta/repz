@@ -82,3 +82,42 @@ test('a semana pode ser ajustada com − e +', async ({ page }) => {
   await page.getByRole('button', { name: 'Semana anterior' }).click();
   await expect(page.getByText('Semana 1 de 4 · Fase 1 · RIR 2-3')).toBeVisible();
 });
+
+// D63: sessão opcional fica fora da rotação e aparece em "Trocar sessão" marcada
+test('sessão opcional não é sugerida e aparece marcada em Trocar sessão', async ({ page }) => {
+  await page.goto('./plano');
+  await page.getByRole('button', { name: 'Colar texto' }).click();
+  await page
+    .getByLabel('Cole o anexo do plano')
+    .fill(
+      [
+        '#TREINO-INICIO v1',
+        'PLANO: X | Ana',
+        'SESSAO: Extra | sex | opcional',
+        'EX: Rosca direta | 3 | 10-12 | 60s',
+        'SESSAO: Peito',
+        'EX: Supino | 3 | 8-12 | 90s',
+        'SESSAO: Costas',
+        'EX: Remada | 3 | 8-12 | 90s',
+        'TOTAL: 3 sessoes | 3 exercicios',
+        '#TREINO-FIM',
+      ].join('\n'),
+    );
+  await page.getByRole('button', { name: 'Ler texto' }).click();
+  await page.getByRole('button', { name: 'Revisar plano' }).click();
+  await expect(page.getByText('opcional · fora da rotação')).toBeVisible();
+  await page.getByRole('button', { name: 'Salvar e ativar plano' }).click();
+  await expect(page.getByRole('heading', { name: 'Plano e dados' })).toBeVisible();
+
+  await irPara(page, 'Início');
+  // A primeira do texto é opcional: a sugerida é a primeira da rotação
+  await expect(page.getByRole('heading', { name: 'Peito' })).toBeVisible();
+  await page.getByRole('button', { name: 'Trocar sessão' }).click();
+  const opcoes = page.locator('.sessao-opcao-nome');
+  await expect(opcoes).toHaveCount(3);
+  await expect(opcoes.nth(0)).toContainText('Peito');
+  await expect(opcoes.nth(0)).toContainText('sugerida');
+  await expect(opcoes.nth(2)).toContainText('Extra');
+  await expect(opcoes.nth(2)).toContainText('opcional · fora da rotação');
+  await expect(page.getByText(/0\/2/)).toHaveCount(0);
+});

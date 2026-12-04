@@ -98,7 +98,9 @@ function CartaoProximoTreino() {
         className="treino-hoje"
         aria-label={sugerida ? 'Treino de hoje' : 'Treino escolhido'}
       >
-        <p className="treino-hoje-rotulo">{sugerida ? 'Treino de hoje' : 'Treino escolhido'}</p>
+        <p className="treino-hoje-rotulo">
+          {sugerida ? 'Treino de hoje' : sessao.opcional ? 'Sessão opcional escolhida' : 'Treino escolhido'}
+        </p>
         <h2 className="treino-hoje-nome">{sessao.nome}</h2>
         <p className="treino-hoje-info">
           {pilulaSemana.value ? `${pilulaSemana.value} · ` : ''}
@@ -138,7 +140,8 @@ function CartaoProximoTreino() {
 function CartaoSemana() {
   const plano = planoAtivo.value;
   const s = semanaResumo.value;
-  const metaTreinos = plano?.sessoes.length ?? 0;
+  // D63: a meta são as sessões da rotação; a opcional aparece como "+N extra" e não cobre falta da rotação
+  const metaTreinos = plano ? s.meta : 0;
   const peso = mediaMovel7(pesos.value, hoje.value);
   const ritmo = tendencia(pesos.value, hoje.value)?.kgSemana ?? null;
   return (
@@ -147,9 +150,14 @@ function CartaoSemana() {
         <div className="tile">
           <span className="tile-rotulo">Treinos</span>
           <strong className="tile-valor numero">
-            {s.treinos}
+            {metaTreinos > 0 ? s.daRotacao : s.treinos}
             {metaTreinos > 0 && <span className="tile-meta">/{metaTreinos}</span>}
           </strong>
+          {metaTreinos > 0 && s.extras > 0 && (
+            <span className="muted pequeno">
+              +{s.extras} extra{s.extras > 1 ? 's' : ''}
+            </span>
+          )}
         </div>
         <div className="tile">
           <span className="tile-rotulo">Séries</span>
