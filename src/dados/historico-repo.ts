@@ -6,7 +6,8 @@ import type { TreinoDoExercicio } from '../dominio/historico';
 import { prescricao } from '../dominio/periodizacao/prescricao';
 import type { TreinoHistorico } from '../dominio/progressao/motor';
 import type { RepzDb } from './db';
-import { canonica, chavesEquivalentes, type MapaConfig } from './repos/config';
+import { canonica, chavesEquivalentes, modoDaChave, type MapaConfig } from './repos/config';
+import { cargaEfetiva, pesoNaData, type Pesagem } from '../dominio/treino/carga';
 import { porFeitaEm } from './ordem';
 import type { ExercicioPrescrito, Plano, Treino } from './tipos';
 
@@ -103,6 +104,9 @@ export interface TreinoNoHistorico extends TreinoDoExercicio {
 export interface HistoricoExercicio {
   treinos: TreinoNoHistorico[]; // em ordem cronológica
   porTempo: boolean;
+  // D66: no assistido, as séries vêm em carga efetiva (peso corporal − contrapeso), maior = melhor
+  assistido: boolean;
+  semPeso: boolean; // assistido sem pesagem: carga efetiva com o peso de referência
 }
 
 // Treinos concluídos do exercício (todas as chaves equivalentes), com o deload e o RIR padrão
@@ -112,6 +116,7 @@ export async function historicoDoExercicio(
   configs: MapaConfig,
   planos: readonly Plano[],
   chave: string,
+  pesagens: readonly Pesagem[] = [],
 ): Promise<HistoricoExercicio> {
   const chaves = chavesEquivalentes(configs, chave, []);
   const series = (
@@ -132,10 +137,13 @@ export async function historicoDoExercicio(
   const indice = indiceDeExercicios(planos);
 
   let porTempo = false;
+  let assistido = false;
   const porTreino = new Map<string, TreinoNoHistorico>();
   for (const s of series) {
     const t = treinos.get(s.treinoId);
     if (!t) continue;
+    const modo = modoDaChave(configs, s.chave, s.variante);
+    assistido ||= modo === 'assistido';
     let h = porTreino.get(t.id);
     if (!h) {
       const onde = indice.get(s.exercicioPrescritoId);
@@ -152,7 +160,7 @@ export async function historicoDoExercicio(
       };
       porTreino.set(t.id, h);
     }
-    h.series.push({ kg: s.kg, reps: s.reps, rir: s.rir });
+    h.series.push({ kg: cargaEfetiva(s.kg, modo, pesoNaData(pesagens, t.data)), reps: s.reps, rir: s.rir });
   }
-  return { treinos: [...porTreino.values()], porTempo };
+  return { treinos: [...porTreino.values()], porTempo, assistido, semPeso: assistido && !pesagens.length };
 }

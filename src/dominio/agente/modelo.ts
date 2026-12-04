@@ -7,6 +7,7 @@ import type { CardioPrescrito, ExercicioImportado, Fase, Mensagem, Progressao } 
 import type { EstruturaPlanoAlimentar } from '../dieta/plano.ts';
 import type { Checkin } from '../prontidao/prontidao.ts';
 import type { MedicaoBio, MedicaoFita, Pesagem } from '../corpo/corpo.ts';
+import { ehModoCarga, type ModoCarga } from '../treino/carga.ts';
 
 export type Linha = Record<string, unknown>;
 
@@ -47,6 +48,7 @@ export interface SessaoDoPlano {
   nome: string;
   dia: number | null;
   itens: ExercicioDoPlano[];
+  opcional?: boolean; // D63
 }
 export interface PlanoTreinoA {
   id: string;
@@ -229,12 +231,14 @@ export interface ConfigA {
   incrementoKg: number | null;
   foco: boolean | null;
   apelidoDe: string | null;
+  modoCarga: ModoCarga | null; // D66
 }
 export const lerConfig = (l: Linha): ConfigA => ({
   chave: String(l.chave),
   incrementoKg: num(l.incremento_kg),
   foco: (l.foco as boolean | null) ?? null,
   apelidoDe: txt(l.apelido_de),
+  modoCarga: ehModoCarga(l.modo_carga) ? l.modo_carga : null,
 });
 
 export interface SugestaoLogA {

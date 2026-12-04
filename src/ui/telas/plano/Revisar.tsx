@@ -1,12 +1,13 @@
 // Tela Revisar plano (BRIEFING 9.2): conferir sessões, definir início do bloco, vincular exercícios e salvar.
 
-import { useMemo, useState } from 'react';
-import { NOMES_DIAS, proximaSegunda } from '../../../dominio/datas';
+import { useEffect, useMemo, useState } from 'react';
+import { dataBR, NOMES_DIAS, proximaSegunda } from '../../../dominio/datas';
+import type { Continuidade } from '../../../dominio/treino/continuidade';
 import { candidatosVinculo } from '../../../dominio/similaridade';
 import type { ExercicioImportado } from '../../../dominio/tipos';
 import { canonica, chavesEquivalentes } from '../../../dados/repos/config';
 import { chavesHistorico, configs, hoje, treinoAberto } from '../../../app/estado';
-import { importacao, salvarRevisao } from '../../../app/importacao';
+import { importacao, previaContinuidade, salvarRevisao } from '../../../app/importacao';
 import { navegar } from '../../../app/roteador';
 import { Cabecalho, Cartao, Etiqueta } from '../../componentes/basicos';
 import { Button } from '@ds';
@@ -87,6 +88,15 @@ export function TelaRevisar() {
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
   const nEx = useMemo(() => plano?.sessoes.reduce((a, s) => a + s.itens.length, 0) ?? 0, [plano]);
+  const [continuidade, setContinuidade] = useState<Continuidade | null>(null);
+  const comBloco = !!plano?.bloco;
+  useEffect(() => {
+    let vivo = true;
+    void previaContinuidade(comBloco ? inicio : null).then((c) => vivo && setContinuidade(c));
+    return () => {
+      vivo = false;
+    };
+  }, [inicio, comBloco, plano]);
 
   if (!plano) {
     return (
@@ -144,6 +154,24 @@ export function TelaRevisar() {
         ) : (
           <p className="muted pequeno">Plano sem periodização: vale o RIR da progressão.</p>
         )}
+        {continuidade && (
+          <div className="continuidade">
+            <p className="pequeno">
+              {continuidade.treinos.length === 1
+                ? '1 treino já feito desde '
+                : `${continuidade.treinos.length} treinos já feitos desde `}
+              {dataBR(continuidade.desde, true)} passam para este plano, com séries e anotações:
+            </p>
+            <ul className="lista-simples pequeno">
+              {continuidade.treinos.map((t) => (
+                <li key={t.id}>
+                  {dataBR(t.data, true)} · {t.sessaoNome}
+                  {t.semanaBloco != null && <span className="muted"> · semana {t.semanaBloco}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </Cartao>
 
       {plano.sessoes.map((s, i) => (
@@ -152,6 +180,12 @@ export function TelaRevisar() {
             <span>
               {s.nome}
               {s.dia != null && <span className="muted pequeno"> · {NOMES_DIAS[s.dia]}</span>}
+              {s.opcional && (
+                <>
+                  {' '}
+                  <Etiqueta tipo="opcional">opcional · fora da rotação</Etiqueta>
+                </>
+              )}
             </span>
             <span className="muted numero">{s.itens.length}</span>
           </summary>

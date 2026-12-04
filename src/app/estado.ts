@@ -14,7 +14,8 @@ import { listarAvisos, listarComentarios, listarExecucoes } from '../dados/repos
 import { lerConfigs, type MapaConfig } from '../dados/repos/config';
 import { gravarMeta, lerMeta, lerPreferencias } from '../dados/repos/meta';
 import { listarPlanos, planoAtivo as lerPlanoAtivo } from '../dados/repos/planos';
-import { chavesComHistorico, treinoEmAndamento, ultimoConcluido } from '../dados/repos/treinos';
+import { chavesComHistorico, concluidosDoPlano, treinoEmAndamento } from '../dados/repos/treinos';
+import { resumoDaSemanaDeTreinos, ultimaDaRotacao, type ResumoSemanaTreinos } from '../dominio/rotacao';
 import {
   PREFERENCIAS_PADRAO,
   type AvisoLocal,
@@ -48,8 +49,16 @@ export const persistencia = signal<Persistencia>('indisponivel');
 export const preferencias = signal<Preferencias>(PREFERENCIAS_PADRAO);
 // Cardio registrado, do mais recente ao mais antigo (poucos registros: cabe na memória)
 export const cardios = signal<CardioRealizado[]>([]);
-// Esta semana (segunda a domingo) no Início do mockup: treinos concluídos e séries de trabalho
-export const semanaResumo = signal({ treinos: 0, series: 0 });
+// Esta semana (segunda a domingo) no Início do mockup: treinos concluídos e séries de trabalho (todas, inclusive
+// as da sessão opcional). D63: a meta é o número de sessões da rotação; treino de sessão opcional é extra.
+export const semanaResumo = signal<{ treinos: number; series: number } & ResumoSemanaTreinos>({
+  treinos: 0,
+  series: 0,
+  meta: 0,
+  daRotacao: 0,
+  extras: 0,
+  feitas: new Map(),
+});
 // Corpo (V5), em ordem cronológica
 export const pesos = signal<PesoLocal[]>([]);
 export const bios = signal<BioLocal[]>([]);
@@ -66,7 +75,7 @@ export const comentarios = signal<ComentarioLocal[]>([]);
 export const execucoes = signal<ExecucaoLocal[]>([]);
 // Treinos concluídos (lembrete de backup no Início, 9.9)
 export const totalTreinos = signal(0);
-// sessaoId do último treino concluído do plano ativo (rotação, 6.3)
+// sessaoId do último treino concluído de uma sessão da rotação do plano ativo (6.3; a opcional não conta, D63)
 export const ultimaSessaoConcluida = signal<string | null>(null);
 
 export const semanaAtual = computed(() =>
@@ -122,11 +131,12 @@ export async function recarregar(): Promise<void> {
   sessaoTreinadaHoje.value =
     deHoje.sort((a, b) => b.inicio.localeCompare(a.inicio)).find((t) => t.status !== 'descartado')
       ?.sessaoNome ?? null;
-  const daSemana = await db.treinos
+  const treinosSemana = await db.treinos
     .where('data')
     .aboveOrEqual(inicioDaSemana(hoje.value))
     .filter((t) => t.status === 'concluido')
-    .primaryKeys();
+    .toArray();
+  const daSemana = treinosSemana.map((t) => t.id);
   const seriesSemana = daSemana.length
     ? await db.series
         .where('treinoId')
@@ -134,7 +144,11 @@ export async function recarregar(): Promise<void> {
         .filter((s) => !s.aquecimento)
         .count()
     : 0;
-  semanaResumo.value = { treinos: daSemana.length, series: seriesSemana };
+  semanaResumo.value = {
+    treinos: daSemana.length,
+    series: seriesSemana,
+    ...resumoDaSemanaDeTreinos(p?.sessoes ?? [], treinosSemana),
+  };
   planoAtivo.value = p;
   planos.value = todos;
   configs.value = c;
@@ -143,7 +157,7 @@ export async function recarregar(): Promise<void> {
   preferencias.value = pref;
   cardios.value = cs;
   totalTreinos.value = n;
-  ultimaSessaoConcluida.value = p ? ((await ultimoConcluido(db, p.id))?.sessaoId ?? null) : null;
+  ultimaSessaoConcluida.value = p ? ultimaDaRotacao(p.sessoes, await concluidosDoPlano(db, p.id)) : null;
 }
 
 // Pede armazenamento persistente uma vez e guarda o resultado (BRIEFING seção 11)

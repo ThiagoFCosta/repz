@@ -3,9 +3,15 @@
 import { useState } from 'react';
 import { dataBR, ehDataValida } from '../../../dominio/datas';
 import { formatarDecimal, lerDecimal } from '../../../dominio/numeros';
-import { incrementoPadrao } from '../../../dominio/progressao/incremento';
+import {
+  incrementoDoModo,
+  MODOS_CARGA,
+  modoPadrao,
+  ROTULO_MODO,
+  type ModoCarga,
+} from '../../../dominio/treino/carga';
 import type { ExercicioPrescrito, Plano } from '../../../dados/tipos';
-import { definirFoco, definirIncremento } from '../../../dados/repos/config';
+import { definirFoco, definirIncremento, definirModoCarga, modoDaChave } from '../../../dados/repos/config';
 import { ajustarSemana, definirInicioBloco } from '../../../dados/repos/planos';
 import {
   configs,
@@ -20,7 +26,7 @@ import {
 } from '../../../app/estado';
 import { navegar } from '../../../app/roteador';
 import { Cabecalho, Cartao, Etiqueta, Pilula } from '../../componentes/basicos';
-import { Button } from '@ds';
+import { Button, Select } from '@ds';
 import { alterarPreferencias } from '../../../dados/repos/meta';
 import type { Preferencias } from '../../../dados/tipos';
 import { CartaoExportar, CartaoRestaurar } from './Dados';
@@ -46,13 +52,33 @@ function CampoSalto({ chave, nome }: { chave: string; nome: string }) {
       <input
         className="campo campo-numero numero"
         inputMode="decimal"
-        placeholder={formatarDecimal(incrementoPadrao(nome))}
+        placeholder={formatarDecimal(incrementoDoModo(modoDaChave(configs.value, chave, nome), nome))}
         value={txt}
         onChange={(e) => setTxt(e.currentTarget.value)}
         onBlur={() => void confirmar()}
       />
       <span className="muted pequeno">kg</span>
     </label>
+  );
+}
+
+// Modo de carga (D66): como o kg é lançado. "Automático" segue o nome (graviton → assistido, halter → por halter)
+function CampoModo({ chave, nome }: { chave: string; nome: string }) {
+  const escolhido = configs.value.get(chave)?.modoCarga ?? null;
+  const opcoes = [
+    { value: '', label: `Automático (${ROTULO_MODO[modoPadrao(nome)].toLowerCase()})` },
+    ...MODOS_CARGA.map((m) => ({ value: m, label: ROTULO_MODO[m] })),
+  ];
+  return (
+    <Select
+      size="lg"
+      label={`Modo de carga de ${nome}`}
+      options={opcoes}
+      value={escolhido ?? ''}
+      onChange={(v) => {
+        void definirModoCarga(db, chave, (v || null) as ModoCarga | null).then(recarregar);
+      }}
+    />
   );
 }
 
@@ -72,7 +98,9 @@ function ListaExercicios({ plano }: { plano: Plano }) {
       {plano.sessoes.map((s) => (
         <details className="acordeao" key={s.id}>
           <summary>
-            <span>{s.nome}</span>
+            <span>
+              {s.nome} {s.opcional && <Etiqueta tipo="opcional">opcional · fora da rotação</Etiqueta>}
+            </span>
             <span className="muted numero">{s.itens.length}</span>
           </summary>
           <ul className="lista-ex">
@@ -89,6 +117,15 @@ function ListaExercicios({ plano }: { plano: Plano }) {
                     <div className="ex-config-linha" key={v}>
                       <span className="pequeno">{ex.variantes.length > 1 ? v : 'Salto de carga'}</span>
                       <CampoSalto chave={ex.chaves[i]!} nome={v} />
+                    </div>
+                  ))}
+                {!ex.porTempo &&
+                  ex.variantes.map((v, i) => (
+                    <div className="ex-config-linha" key={`modo-${v}`}>
+                      <span className="pequeno">
+                        {ex.variantes.length > 1 ? `Carga de ${v}` : 'Como lançar a carga'}
+                      </span>
+                      <CampoModo chave={ex.chaves[i]!} nome={v} />
                     </div>
                   ))}
                 <label className="ex-config-linha">

@@ -15,7 +15,7 @@ PLANO: nome do plano | nome da pessoa | AAAA-MM-DD
 PROGRESSAO: dupla | rir A-B | carga +X-Y% | estagnado N
 BLOCO: total de semanas                       (opcional, se houver periodização)
 FASE: semanas | rir A-B [| rir_iso A-B] [| series +N foco] [| deload | volume P%]
-SESSAO: nome da sessão [| seg/ter/qua/qui/sex/sab/dom]
+SESSAO: nome da sessão [| seg/ter/qua/qui/sex/sab/dom] [| opcional]
 EX: nome | séries | reps | descanso [| rir N] [| iso] [| foco]
 SS1: nome | séries | reps | descanso [| iso]
 SS1: nome | séries | reps | - [| iso]
@@ -42,6 +42,11 @@ SIGNIFICADO DOS CAMPOS
   "series +1 foco" adiciona séries aos exercícios marcados com foco.
   "deload | volume 50%" reduz as séries à metade.
 - SESSAO: a ordem das sessões é a ordem da rotação. O dia da semana é opcional.
+  "opcional" no fim marca uma sessão extra, FORA da rotação: o app nunca a sugere,
+  ela não conta como prevista na semana e fazê-la não move a fila (A→B→C→D segue).
+  Aparece em "Escolher sessão"; quando feita, soma nas séries, no histórico e no 1RM
+  como qualquer sessão. Exemplos: "SESSAO: Braços | sex | opcional" ou
+  "SESSAO: Braços | opcional". Pelo menos uma sessão precisa ficar na rotação.
 - CARDIO: tipo pode ter variantes "[Bicicleta / Remo]"; frequência ex. "2x",
   "diario" ou "opcional"; duração em minutos com "min" (ex.: "30-40min");
   intensidade ex. "z2" ou "leve".

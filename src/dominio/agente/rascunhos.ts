@@ -16,6 +16,7 @@ import {
 } from '../dieta/plano.ts';
 import { vincular } from '../dieta/vincular.ts';
 import { uuidv5 } from '../sync/uuid.ts';
+import { planejarContinuidade, type Continuidade } from '../treino/continuidade.ts';
 import type { CardioPrescrito, Fase, Mensagem, Progressao } from '../tipos.ts';
 import {
   aliasesDe,
@@ -25,6 +26,7 @@ import {
   lerFita,
   lerPeso,
   planoAlimentarAtivo,
+  planosTreino,
   planoTreinoAtivo,
   treinosDe,
   type Brutos,
@@ -59,6 +61,7 @@ export interface ConteudoPlanoTreino {
     cardio: CardioPrescrito[];
     textoOriginal: string;
     avisosImportacao: Mensagem[];
+    continuidade?: Continuidade; // D64: treinos já feitos no bloco que passam para este plano
   };
 }
 export interface ConteudoPlanoAlimentar {
@@ -135,16 +138,52 @@ export function prepararPlanoTreino(
       pend.push({ campo: 'inicio_bloco', mensagem: 'Use AAAA-MM-DD.' });
   }
   if (pend.length) return { ok: false, pendencias: pend };
-  const ativo = planoTreinoAtivo(b);
+  const treinos = treinosDe(b);
+  // Plano que estava em uso: o ativo; sem ativo no servidor (D65: ativação perdida pelo last-write-wins), o do
+  // treino concluído mais recente
+  const ativo =
+    planoTreinoAtivo(b) ??
+    (() => {
+      const ultimo = treinos
+        .filter((t) => t.status === 'concluido')
+        .sort((x, y) => y.inicio.localeCompare(x.inicio))[0];
+      return ultimo ? (planosTreino(b).find((x) => x.id === ultimo.planoId) ?? null) : null;
+    })();
   const exercicios = p.sessoes.reduce((s, x) => s + x.itens.length, 0);
+  const plano: ConteudoPlanoTreino['plano'] = {
+    id: gerarId(),
+    nome: p.nome,
+    autor: p.autor,
+    dataPlano: p.data,
+    inicioBloco: inicio,
+    progressao: p.progressao,
+    bloco: p.bloco,
+    sessoes: p.sessoes.map((s) => ({
+      ...s,
+      id: gerarId(),
+      itens: s.itens.map((e) => ({ ...e, id: gerarId() })),
+    })),
+    cardio: p.cardio,
+    textoOriginal: r.textoBloco,
+    avisosImportacao: r.avisos,
+  };
+  // D64: os treinos já feitos no bloco novo passam para ele
+  const continuidade = planejarContinuidade({ ...plano, ajusteSemana: 0 }, ativo, treinos, hoje);
+  if (continuidade) plano.continuidade = continuidade;
+  const opcionais = p.sessoes.filter((s) => s.opcional).map((s) => s.nome);
+  const semanas = [...new Set(continuidade?.treinos.map((t) => t.semanaBloco).filter((x) => x != null))];
   const previa = [
     `Plano de treino "${p.nome}"${p.autor ? ` (${p.autor})` : ''}`,
     `${n(p.sessoes.length, 'sessão', 'sessões')}, ${n(exercicios, 'exercício', 'exercícios')}`,
+    opcionais.length ? `opcional fora da rotação: ${opcionais.join(', ')}` : null,
     p.bloco ? `bloco de ${p.bloco.semanas} semanas a partir de ${dataBR(inicio!)}` : 'sem bloco',
     p.cardio.length
       ? `cardio: ${p.cardio.map((c) => `${c.tipos.join('/')} ${c.frequencia}`).join(', ')}`
       : null,
     ativo ? `substitui "${ativo.nome}" (o histórico continua)` : 'primeiro plano',
+    continuidade
+      ? `traz ${n(continuidade.treinos.length, 'treino', 'treinos')} já feito${continuidade.treinos.length > 1 ? 's' : ''} desde ${dataBR(continuidade.desde, true)} (${continuidade.treinos.map((t) => `${dataBR(t.data, true)} ${t.sessaoNome}`).join(', ')})${semanas.length ? ` para a semana ${semanas.join(', ')}` : ''}, com séries e anotações`
+      : null,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -154,26 +193,7 @@ export function prepararPlanoTreino(
       tipo: 'plano_treino',
       previa,
       avisos: r.avisos.map((m) => (m.linha ? `Linha ${m.linha}: ${m.msg}` : m.msg)),
-      conteudo: {
-        tipo: 'plano_treino',
-        plano: {
-          id: gerarId(),
-          nome: p.nome,
-          autor: p.autor,
-          dataPlano: p.data,
-          inicioBloco: inicio,
-          progressao: p.progressao,
-          bloco: p.bloco,
-          sessoes: p.sessoes.map((s) => ({
-            ...s,
-            id: gerarId(),
-            itens: s.itens.map((e) => ({ ...e, id: gerarId() })),
-          })),
-          cardio: p.cardio,
-          textoOriginal: r.textoBloco,
-          avisosImportacao: r.avisos,
-        },
-      },
+      conteudo: { tipo: 'plano_treino', plano },
     },
   };
 }
@@ -367,8 +387,13 @@ export interface LinhaParaGravar {
 }
 export interface Montagem {
   linhas: LinhaParaGravar[];
-  // Plano que passa a ser o ativo (índice único parcial: um por usuário)
-  ativar: { tabela: 'planos_treino' | 'planos_alimentares'; id: string } | null;
+  // Plano que passa a ser o ativo (índice único parcial: um por usuário). No plano de treino, a continuidade (D64)
+  // vai junto, na mesma transação da ativação: ou entra tudo, ou nada
+  ativar: {
+    tabela: 'planos_treino' | 'planos_alimentares';
+    id: string;
+    continuidade?: Continuidade | null;
+  } | null;
 }
 
 // Mesmo id do app para o check-in do dia (dados/mapa.ts, idCheckin): um por usuário e data (8.5)
@@ -405,7 +430,7 @@ export function montarLinhas(c: Conteudo, agora: string, usuarioId: string): Mon
             },
           },
         ],
-        ativar: { tabela: 'planos_treino', id: p.id },
+        ativar: { tabela: 'planos_treino', id: p.id, continuidade: p.continuidade ?? null },
       };
     }
     case 'plano_alimentar': {

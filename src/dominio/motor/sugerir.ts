@@ -19,6 +19,7 @@ import {
 } from '../progressao/motor.ts';
 import type { Prontidao } from '../prontidao/prontidao.ts';
 import { PARAMETROS_V1, VERSAO_MOTOR, type ParametrosMotor } from './parametros.ts';
+import { PESO_REFERENCIA_KG, type ModoCarga } from '../treino/carga.ts';
 
 export interface EntradaMotorV2 {
   historico: TreinoHistorico[]; // com prontidaoBaixa por treino
@@ -32,6 +33,9 @@ export interface EntradaMotorV2 {
   versaoParametros?: number;
   // P4 só faz sentido para o treino de hoje (o cartão "Para o próximo" passa false)
   avisoDescanso?: boolean;
+  // D66: no assistido, a carga é o contrapeso; o motor usa a carga efetiva (peso corporal − contrapeso)
+  modo?: ModoCarga;
+  pesoCorporal?: number | null;
 }
 
 export interface SugestaoV2 extends Sugestao {
@@ -51,7 +55,71 @@ function repsDaUltima(historico: TreinoHistorico[], presc: PrescricaoMotor): num
     .map((x) => Math.min(Math.max(x.reps, presc.reps.min), presc.reps.max));
 }
 
+// ---- Assistido (graviton, D66): o motor roda na carga efetiva (peso corporal − contrapeso) e a saída volta para
+// contrapeso. Mais carga efetiva = menos contrapeso. O núcleo da v1 não muda. ----
+
+const fmt = (kg: number) => formatarKg(kg);
+function motivoAssistido(s: SugestaoV2, a: number, aAnt: number, presc: PrescricaoMotor): string {
+  const rir = `RIR ${presc.rir.min}-${presc.rir.max}`;
+  if (s.acao === 'aumentar')
+    return `No topo da faixa: tire contrapeso, use ${fmt(a)} (era ${fmt(aAnt)}), e volte a ${presc.reps.min}+ reps.`;
+  if (s.acao === 'reduzir') {
+    const razao: Partial<Record<RegraMotor, string>> = {
+      '1': 'Muito tempo sem este exercício',
+      '3': 'Desempenho abaixo do seu melhor recente em 2 treinos',
+      '4': `Reps abaixo da faixa (${presc.reps.min}-${presc.reps.max})`,
+      '6': `2 treinos seguidos mais perto da falha que o alvo (${rir})`,
+    };
+    return `${razao[s.regra] ?? 'Treino pesado demais'}: use mais contrapeso, ${fmt(a)} (era ${fmt(aAnt)}).`;
+  }
+  const manter: Partial<Record<RegraMotor, string>> = {
+    '2': `Semana de deload: mantenha o contrapeso em ${fmt(a)} com metade das séries.`,
+    '6': `Mantenha o contrapeso em ${fmt(a)}, mas pare mais longe da falha (${rir}).`,
+    P1: `Prontidão baixa hoje: mantenha o contrapeso em ${fmt(a)}. Tirar contrapeso fica para um dia de sono normal.`,
+    P3: `Abaixo da faixa num dia de prontidão baixa: mantenha o contrapeso em ${fmt(a)}. Se repetir num dia normal, o app sugere mais contrapeso.`,
+  };
+  return (
+    manter[s.regra] ??
+    `Mantenha o contrapeso em ${fmt(a)} e busque +1 rep por série (meta ${presc.reps.max}).`
+  );
+}
+
+function sugerirAssistido(e: EntradaMotorV2): SugestaoV2 {
+  const inc = e.incremento ?? 5;
+  const maiorContrapeso = Math.max(0, ...e.historico.flatMap((t) => t.series.map((x) => x.kg)));
+  // Referência múltipla do salto e acima de todo contrapeso usado: o arredondamento do motor cai no salto
+  const ref = Math.max(e.pesoCorporal ?? PESO_REFERENCIA_KG, maiorContrapeso + inc);
+  const P = Math.ceil(ref / inc - 1e-9) * inc;
+  const s = sugerirV2({
+    ...e,
+    modo: 'total',
+    historico: e.historico.map((t) => ({ ...t, series: t.series.map((x) => ({ ...x, kg: P - x.kg })) })),
+  });
+  if (s.carga == null)
+    return {
+      ...s,
+      motivo:
+        s.acao === 'calibrar' ? s.motivo.replace('escolha uma carga', 'escolha um contrapeso') : s.motivo,
+    };
+  const aAnt = s.anterior != null ? Math.max(0, P - s.anterior) : 0;
+  const a = Math.max(0, P - s.carga);
+  if (s.acao === 'aumentar' && aAnt === 0) {
+    // Já sem contrapeso: não há o que tirar
+    return {
+      ...s,
+      acao: 'manter',
+      carga: 0,
+      anterior: 0,
+      motivo:
+        'Já sem contrapeso e no topo da faixa: busque mais reps com controle ou passe a uma variação mais difícil.',
+    };
+  }
+  const r: SugestaoV2 = { ...s, carga: a, anterior: aAnt };
+  return { ...r, motivo: motivoAssistido(r, a, aAnt, e.presc) };
+}
+
 export function sugerirV2(e: EntradaMotorV2): SugestaoV2 {
+  if (e.modo === 'assistido' && !e.presc.porTempo) return sugerirAssistido(e);
   const p = e.parametros ?? PARAMETROS_V1;
   const opts: OpcoesMotor = {
     hoje: e.hoje,

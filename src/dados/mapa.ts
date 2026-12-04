@@ -4,6 +4,7 @@
 
 import { agoraISO } from '../dominio/datas';
 import { uuidv5 } from '../dominio/sync/uuid';
+import { ehModoCarga } from '../dominio/treino/carga';
 import type { LinhaRemota } from '../remoto/tipos';
 import type { EstruturaPlanoAlimentar } from '../dominio/dieta/plano';
 import {
@@ -258,6 +259,7 @@ export function paraRemoto(store: StoreSync, r: unknown, usuarioId: string, em: 
         incremento_kg: c.incrementoKg,
         foco: c.foco,
         apelido_de: c.apelidoDe,
+        modo_carga: c.modoCarga ?? null,
       };
     }
     case 'avisos': {
@@ -452,6 +454,7 @@ export function doRemoto(tabela: string, l: LinhaRemota): RegistroLocal | null {
         foco: (l.foco as boolean | null) ?? null,
         apelidoDe: txt(l.apelido_de),
       };
+      if (ehModoCarga(l.modo_carga)) c.modoCarga = l.modo_carga;
       return { store: 'configExercicios', id: c.chave, registro: c };
     }
     case 'planos_alimentares': {

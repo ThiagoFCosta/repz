@@ -9,7 +9,7 @@ import { formatarDecimal } from '../dominio/numeros';
 import { volume } from '../dominio/treino/resumo';
 import type { RepzDb } from './db';
 import { exerciciosComHistorico, historicoDoExercicio, indiceDeExercicios } from './historico-repo';
-import type { MapaConfig } from './repos/config';
+import { fatorDaSerie, type MapaConfig } from './repos/config';
 import type { CardioRealizado, Plano } from './tipos';
 
 export interface LinhaExercicio {
@@ -69,7 +69,11 @@ export async function conteudoPdf(
     .map((t): LinhaTreino => {
       const doTreino = series
         .filter((s) => s.treinoId === t.id && !s.aquecimento)
-        .map((s) => ({ ...s, porTempo: indice.get(s.exercicioPrescritoId)?.ex.porTempo ?? false }));
+        .map((s) => ({
+          ...s,
+          porTempo: indice.get(s.exercicioPrescritoId)?.ex.porTempo ?? false,
+          fator: fatorDaSerie(configs, s),
+        }));
       return {
         data: t.data,
         sessao: t.sessaoNome,

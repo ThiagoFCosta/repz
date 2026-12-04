@@ -19,6 +19,7 @@ import { Button } from '@ds';
 import { Folha } from '../../componentes/Folha';
 import { descansoTxt, faixaTxt } from '../plano/formatos';
 import { ICONE_ACAO, rirTxt, seriesTxt } from './formatos';
+import { UNIDADE_MODO, type ModoCarga } from '../../../dominio/treino/carga';
 
 const RIRS = [0, 1, 2, 3, 4];
 
@@ -349,6 +350,7 @@ function FormSerie({
   reps0,
   porTempo,
   salto,
+  modo,
 }: {
   a: TreinoAtivo;
   item: number;
@@ -356,6 +358,7 @@ function FormSerie({
   reps0: string;
   porTempo: boolean;
   salto: number;
+  modo: ModoCarga;
 }) {
   const e = a.estado;
   const [kg, setKg] = useState(kg0);
@@ -404,6 +407,12 @@ function FormSerie({
           modo="numeric"
         />
       </div>
+      {modo !== 'total' && (
+        <p className="muted pequeno">
+          Carga em {UNIDADE_MODO[modo]}
+          {modo === 'assistido' && ': menos contrapeso é mais difícil'}
+        </p>
+      )}
       <div className="rotulo">RIR (repetições em reserva)</div>
       <BotoesRir valor={rir} aoMudar={setRir} rotulo="RIR" />
 
@@ -529,6 +538,7 @@ export function Registro({ a, item }: { a: TreinoAtivo; item: number }) {
         reps0={String(pre.reps)}
         porTempo={presc.porTempo}
         salto={salto}
+        modo={ctx.modo[v ?? 0] ?? 'total'}
       />
     </div>
   );

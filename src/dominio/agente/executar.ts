@@ -14,6 +14,7 @@ import {
   type Rascunho,
   type TipoRascunho,
 } from './rascunhos.ts';
+import type { Continuidade } from '../treino/continuidade.ts';
 
 export interface LinhaRascunho {
   id: string;
@@ -46,8 +47,10 @@ export interface BancoRascunhos {
   // upsert por id (o trigger do banco faz o last-write-wins)
   gravar(tabela: string, linha: Record<string, unknown>): Promise<void>;
   excluir(tabela: string, id: string, agora: string): Promise<void>;
-  // Um plano ativo por usuário: desativa os outros e ativa este
-  ativar(tabela: string, id: string, agora: string): Promise<void>;
+  // Um plano ativo por usuário: desativa os outros e ativa este. Com continuidade (D64), os treinos passam para o
+  // plano novo na MESMA transação (RPC ativar_plano no servidor; transação do Dexie no app). Nunca pelo desfazer
+  // do confirmar: ele marca como excluído o que foi gravado, e treino existente não pode ir por esse caminho.
+  ativar(tabela: string, id: string, agora: string, continuidade?: Continuidade | null): Promise<void>;
   // Aviso "Plano novo para revisar" (registrar_aviso) e marcar como lido depois do sim/não
   registrarAviso?(aviso: { tipo: string; texto: string; link: string; chave: string }): Promise<void>;
   marcarAvisoLido?(chave: string, agora: string): Promise<void>;
@@ -142,16 +145,18 @@ export async function confirmarRascunho(
       await banco.gravar(l.tabela, l.linha);
       gravados.push({ tabela: l.tabela, id: l.linha.id });
     }
-    if (ativar) await banco.ativar(ativar.tabela, ativar.id, instante);
+    if (ativar) await banco.ativar(ativar.tabela, ativar.id, instante, ativar.continuidade ?? null);
   } catch (e) {
     for (const g of [...gravados].reverse())
       await banco.excluir(g.tabela, g.id, instante).catch(() => undefined);
     await banco.concluirRascunho(id, null).catch(() => undefined);
     throw e;
   }
-  await banco.concluirRascunho(id, { gravados, ativado: ativar, por }).catch(() => undefined);
+  const ativado = ativar && { tabela: ativar.tabela, id: ativar.id };
+  const continuados = ativar?.continuidade?.treinos.map((t) => t.id) ?? [];
+  await banco.concluirRascunho(id, { gravados, ativado, continuados, por }).catch(() => undefined);
   await banco.marcarAvisoLido?.(chaveAvisoDoRascunho(id), instante).catch(() => undefined);
-  return { tipo: r.tipo, previa: r.previa, gravados, ativado: ativar };
+  return { tipo: r.tipo, previa: r.previa, gravados, ativado };
 }
 
 export async function descartarRascunho(banco: BancoRascunhos, id: string, agora: Date): Promise<void> {

@@ -214,3 +214,57 @@ describe('treinos e histórico', () => {
     expect(await chavesComHistorico(db)).toEqual(new Map([['supino reto barra', 'supino reto barra']]));
   });
 });
+
+// D64: trocar de plano no meio da semana não perde os treinos feitos
+describe('continuidade ao salvar plano novo', () => {
+  async function semanaFeita() {
+    const velho = await salvarPlano(db, dados({ inicioBloco: '2026-11-23' }));
+    const s = velho.sessoes[0]!;
+    const ex = s.itens[0]!;
+    const t: Treino = {
+      ...treino('concluido', 'feito'),
+      planoId: velho.id,
+      sessaoId: s.id,
+      sessaoNome: s.nome,
+      data: '2026-11-30',
+      semanaBloco: 2,
+      notas: { [ex.id]: 'banco na 3' },
+    };
+    await db.treinos.add(t);
+    await db.series.bulkAdd([
+      { ...serie(ex.chaves[0]!, 'feito'), exercicioPrescritoId: ex.id },
+      { ...serie(ex.chaves[0]!, 'feito'), exercicioPrescritoId: ex.id, kg: 82.5 },
+    ]);
+    return { velho, t };
+  }
+
+  it('passa os treinos do bloco para o plano novo, na semana 1, com séries e notas', async () => {
+    const { velho } = await semanaFeita();
+    const novo = await salvarPlano(db, dados({ inicioBloco: '2026-11-30', hoje: '2026-12-04' }));
+    const t = (await db.treinos.get('feito'))!;
+    const s = novo.sessoes[0]!;
+    const ex = s.itens[0]!;
+    expect(t).toMatchObject({ planoId: novo.id, sessaoId: s.id, sessaoNome: s.nome, semanaBloco: 1 });
+    expect(t.notas).toEqual({ [ex.id]: 'banco na 3' });
+    const series = await db.series.where('treinoId').equals('feito').toArray();
+    expect(series.map((x) => [x.exercicioPrescritoId, x.kg]).sort((a, b) => +a[1]! - +b[1]!)).toEqual([
+      [ex.id, 80],
+      [ex.id, 82.5],
+    ]);
+    expect(await db.treinos.count()).toBe(1);
+    expect((await listarPlanos(db)).map((p) => p.id).sort()).toEqual([velho.id, novo.id].sort());
+    expect((await planoAtivo(db))!.id).toBe(novo.id);
+  });
+
+  it('treino de antes do início do bloco novo fica no plano antigo', async () => {
+    const { velho } = await semanaFeita();
+    await salvarPlano(db, dados({ inicioBloco: '2026-12-07', hoje: '2026-12-04' }));
+    expect((await db.treinos.get('feito'))!.planoId).toBe(velho.id);
+  });
+
+  it('sem "hoje" (chamada antiga) nada muda', async () => {
+    const { velho } = await semanaFeita();
+    await salvarPlano(db, dados({ inicioBloco: '2026-11-30' }));
+    expect((await db.treinos.get('feito'))!).toMatchObject({ planoId: velho.id, semanaBloco: 2 });
+  });
+});

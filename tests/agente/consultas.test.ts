@@ -126,7 +126,7 @@ describe('contexto', () => {
       proximaSessao: 'Pull',
     });
     expect(c.ultimosTreinos).toEqual([{ id: 'treino-1', data: '2026-11-24', sessao: 'Push', series: 3 }]);
-    expect(c.semana).toEqual({ treinos: 1, series: 3 });
+    expect(c.semana).toEqual({ treinos: 1, series: 3, daRotacao: 1, meta: 5, extras: 0 });
     expect(c.prontidaoHoje).toMatchObject({ checkin: true, baixa: true });
     expect(c.corpo.media7).not.toBeNull();
     expect(c.dieta?.hoje).toBe('Superiores + Bike'); // próxima sessão Pull → superiores

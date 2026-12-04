@@ -19,6 +19,7 @@ import {
   type Brutos,
   type TabelaDeLeitura,
 } from './modelo.ts';
+import { resumoDaSemanaDeTreinos } from '../rotacao.ts';
 import { checkinsDe, prontidaoDoDia, proximaSessaoDoPlano, semanaDoPlano } from './treino.ts';
 
 export const INSTRUCOES_DO_SERVIDOR = [
@@ -31,6 +32,8 @@ export const INSTRUCOES_DO_SERVIDOR = [
   '6. Ao justificar uma regra, cite a referência pela chave (ex.: craven2022) com `referencias`. Convenção prática não é evidência: diga que é convenção.',
   '7. Não prescreva medicação, hormônios nem suplementação clínica. Na dieta, lembre que as trocas não substituem o nutricionista; mudanças no plano alimentar são com ele.',
   '8. O app funciona offline: o que você grava chega no celular na próxima sincronização.',
+  '9. Sessão opcional (SESSAO … | opcional): fica fora da rotação e da meta da semana. Não cobre quando não for feita nem a sugira como próxima; quando for feita, analise como qualquer treino (séries, cargas, sugestões com `sugestoes` e o nome da sessão). Ela não cobre falta de sessão da rotação.',
+  '10. Carga: cada exercício tem um modo (total, por lado, por halter, assistido). No assistido (graviton), menos contrapeso é progresso. Compare cargas só dentro do mesmo exercício.',
 ].join('\n');
 
 // Tabelas que o contexto lê (a função carrega só estas)
@@ -58,12 +61,13 @@ export interface Contexto {
     semana: string | null;
     deload: boolean;
     blocoConcluido: boolean;
-    sessoes: { nome: string; exercicios: number }[];
+    sessoes: { nome: string; exercicios: number; opcional: boolean }[];
     proximaSessao: string | null;
   };
   treinoEmAndamento: { sessao: string; desde: string } | null;
   ultimosTreinos: { id: string; data: ISODate; sessao: string; series: number }[];
-  semana: { treinos: number; series: number };
+  // D63: meta = sessões da rotação; treino de sessão opcional é extra (não cobre falta, não é cobrado)
+  semana: { treinos: number; series: number; daRotacao: number; meta: number | null; extras: number };
   prontidaoHoje: { checkin: boolean; baixa: boolean; motivos: string[]; mediaSono: number | null };
   corpo: {
     ultimaPesagem: { data: ISODate; kg: number } | null;
@@ -113,6 +117,7 @@ export function montarContexto(b: Brutos, hoje: ISODate): Contexto {
     .map(lerExecucao)
     .sort((a, c) => c.executadaEm.localeCompare(a.executadaEm));
   const sem = plano ? semanaDoPlano(plano, hoje) : null;
+  const resumoSemana = resumoDaSemanaDeTreinos(plano?.sessoes ?? [], daSemana);
 
   return {
     hoje,
@@ -124,7 +129,11 @@ export function montarContexto(b: Brutos, hoje: ISODate): Contexto {
       semana: sem?.rotulo ?? null,
       deload: sem?.fase?.deload ?? false,
       blocoConcluido: sem?.concluido ?? false,
-      sessoes: plano.sessoes.map((s) => ({ nome: s.nome, exercicios: s.itens.length })),
+      sessoes: plano.sessoes.map((s) => ({
+        nome: s.nome,
+        exercicios: s.itens.length,
+        opcional: !!s.opcional,
+      })),
       proximaSessao: proximaSessaoDoPlano(plano, treinos)?.nome ?? null,
     },
     treinoEmAndamento: aberto && { sessao: aberto.sessaoNome, desde: aberto.inicio },
@@ -137,6 +146,9 @@ export function montarContexto(b: Brutos, hoje: ISODate): Contexto {
     semana: {
       treinos: daSemana.length,
       series: daSemana.reduce((s, t) => s + (trabalhoPorTreino.get(t.id) ?? 0), 0),
+      daRotacao: resumoSemana.daRotacao,
+      meta: plano ? resumoSemana.meta : null,
+      extras: resumoSemana.extras,
     },
     prontidaoHoje: {
       checkin: checkins.some((c) => c.data === hoje && !c.pulado),
@@ -170,7 +182,18 @@ export function textoDoContexto(c: Contexto): string {
   if (c.plano) {
     l.push(
       `Plano de treino ativo: "${c.plano.nome}"${c.plano.autor ? ` (${c.plano.autor})` : ''} · ${c.plano.semana ?? 'sem bloco'}${c.plano.blocoConcluido ? ' · bloco concluído: hora de um plano novo' : ''}`,
-      `Sessões: ${c.plano.sessoes.map((s) => `${s.nome} (${s.exercicios})`).join(' · ')}`,
+      `Sessões da rotação: ${c.plano.sessoes
+        .filter((s) => !s.opcional)
+        .map((s) => `${s.nome} (${s.exercicios})`)
+        .join(' · ')}`,
+      ...(c.plano.sessoes.some((s) => s.opcional)
+        ? [
+            `Sessão opcional (fora da rotação, não é prevista nem cobrada; quando feita, soma e é analisada): ${c.plano.sessoes
+              .filter((s) => s.opcional)
+              .map((s) => `${s.nome} (${s.exercicios})`)
+              .join(' · ')}`,
+          ]
+        : []),
       `Próxima sessão pela rotação: ${c.plano.proximaSessao ?? '—'}`,
     );
   } else l.push('Sem plano de treino ativo: ofereça preparar_plano_treino com o texto TREINO v1.');
@@ -179,7 +202,9 @@ export function textoDoContexto(c: Contexto): string {
       `Treino em andamento: ${c.treinoEmAndamento.sessao} (desde ${c.treinoEmAndamento.desde.slice(11, 16)})`,
     );
   l.push(
-    `Esta semana: ${c.semana.treinos} treino(s), ${c.semana.series} séries de trabalho`,
+    c.semana.meta != null
+      ? `Esta semana: ${c.semana.daRotacao} de ${c.semana.meta} sessões da rotação${c.semana.extras ? ` + ${c.semana.extras} opcional(is)` : ''}, ${c.semana.series} séries de trabalho (todas)`
+      : `Esta semana: ${c.semana.treinos} treino(s), ${c.semana.series} séries de trabalho`,
     `Últimos treinos: ${c.ultimosTreinos.length ? c.ultimosTreinos.map((t) => `${dataBR(t.data, true)} ${t.sessao} (${t.series} séries)`).join(' · ') : 'nenhum'}`,
     `Prontidão hoje: ${!c.prontidaoHoje.checkin ? 'sem check-in' : c.prontidaoHoje.baixa ? `BAIXA (${c.prontidaoHoje.motivos.join('; ')})` : 'normal'}${c.prontidaoHoje.mediaSono != null ? ` · média de sono 14 dias: ${formatarDecimal(c.prontidaoHoje.mediaSono)} h` : ''}`,
   );

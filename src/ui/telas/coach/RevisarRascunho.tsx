@@ -21,7 +21,11 @@ function Detalhes({ r }: { r: Rascunho }) {
     return (
       <>
         {c.plano.sessoes.map((s) => (
-          <Card key={s.id} title={s.nome} subtitle={`${s.itens.length} exercícios`}>
+          <Card
+            key={s.id}
+            title={s.nome}
+            subtitle={`${s.itens.length} exercícios${s.opcional ? ' · opcional, fora da rotação' : ''}`}
+          >
             <ul className="lista-ex">
               {s.itens.map((e) => (
                 <li key={e.id}>

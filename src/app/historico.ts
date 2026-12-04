@@ -18,13 +18,13 @@ import {
   type DadosEdicao,
 } from '../dados/repos/treinos';
 import type { CardioRealizado, SerieRealizada, Treino } from '../dados/tipos';
-import { configs, db, planoAtivo, planos, recarregar } from './estado';
+import { configs, db, pesos, planoAtivo, planos, recarregar } from './estado';
 
 export const listarExercicios = (): Promise<ExercicioComHistorico[]> =>
   exerciciosComHistorico(db, configs.value, planoAtivo.value);
 
 export const carregarHistorico = (chave: string): Promise<HistoricoExercicio> =>
-  historicoDoExercicio(db, configs.value, planos.value, chave);
+  historicoDoExercicio(db, configs.value, planos.value, chave, pesos.value);
 
 export const listarTreinos = (): Promise<Treino[]> => listarTreinosConcluidos(db);
 

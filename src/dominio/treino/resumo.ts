@@ -12,9 +12,10 @@ export interface SerieFeita {
   reps: number; // segundos quando o exercício é por tempo
 }
 
-// Volume total (kg × reps) das séries de trabalho; exercícios por tempo não somam
-export function volume(series: readonly (SerieFeita & { porTempo: boolean })[]): number {
-  return series.filter((s) => !s.porTempo).reduce((t, s) => t + s.kg * s.reps, 0);
+// Volume total (kg × reps) das séries de trabalho; exercícios por tempo não somam. fator (D66): 2 por lado e por
+// halter, 0 no assistido (o contrapeso não é carga); sem fator, 1
+export function volume(series: readonly (SerieFeita & { porTempo: boolean; fator?: number })[]): number {
+  return series.filter((s) => !s.porTempo).reduce((t, s) => t + s.kg * s.reps * (s.fator ?? 1), 0);
 }
 
 // Histórico do motor com o treino atual no fim (sem séries hoje, fica como está)

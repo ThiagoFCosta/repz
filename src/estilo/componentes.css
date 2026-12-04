@@ -329,6 +329,18 @@ select {
   margin-top: var(--space-1);
 }
 
+/* ---- Treinos já feitos que passam para o plano novo (D64) ---- */
+.continuidade {
+  margin-top: var(--space-3);
+  padding: var(--space-2-5) var(--space-3);
+  border: 1px solid var(--border-forte);
+  border-radius: var(--raio-pequeno);
+}
+
+.continuidade p {
+  margin: 0;
+}
+
 /* ---- Semana atual com −/+ ---- */
 .semana-ajuste {
   display: grid;

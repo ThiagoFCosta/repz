@@ -40,20 +40,18 @@ export function Pilula({
 }
 
 // ss = bi-set (destaque flame suave), variante = contorno, novo = flame, historico = neutro
-const TOM_ETIQUETA: Record<'ss' | 'variante' | 'novo' | 'historico', BadgeTone> = {
+// opcional = sessão fora da rotação (D63), info; feita = sessão concluída nesta semana, success
+type TipoEtiqueta = 'ss' | 'variante' | 'novo' | 'historico' | 'opcional' | 'feita';
+const TOM_ETIQUETA: Record<TipoEtiqueta, BadgeTone> = {
   ss: 'tint',
   variante: 'outline',
   novo: 'brand',
   historico: 'neutral',
+  opcional: 'info',
+  feita: 'success',
 };
 
-export function Etiqueta({
-  children,
-  tipo,
-}: {
-  children: ReactNode;
-  tipo: 'ss' | 'variante' | 'novo' | 'historico';
-}) {
+export function Etiqueta({ children, tipo }: { children: ReactNode; tipo: TipoEtiqueta }) {
   return (
     <Badge tone={TOM_ETIQUETA[tipo]} size="sm">
       {children}
